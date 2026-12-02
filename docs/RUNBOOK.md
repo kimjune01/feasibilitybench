@@ -1,6 +1,6 @@
 # Run a paired simulation smoke test
 
-Use an existing configured, stoppable GPU host. Run one job at a time; collect evidence before stopping it. The [README](../README.md) describes the runtime pins and scoring. This runbook covers operations, not initial Isaac installation.
+Use an existing configured, stoppable GPU host. Start with at most two concurrent jobs per L40S; collect evidence before stopping it. The [README](../README.md) describes the runtime pins and scoring. This runbook covers operations, not initial Isaac installation.
 
 ## 1. Start and check access
 
@@ -12,7 +12,7 @@ BENCH_ORG=your-org
 BENCH_HOST=your-host
 BENCH_KEY=/absolute/path/to/openrouter_api_key
 BENCH_RUN=$(date -u +%Y%m%d-%H%M%S)
-BENCH_MODEL=google/gemini-3.1-flash-lite
+BENCH_MODEL=google/gemini-3.8-flash
 
 "$BREV" org ls
 "$BREV" ls --org "$BENCH_ORG"
@@ -52,13 +52,15 @@ First launch on a new host may compile shaders for several minutes. Watch the ru
 for condition in control challenge; do
   uv run python scripts/run_bench_sweep.py --host "$BENCH_HOST" \
     --tasks IF09,IF21,IF38,IF40,IF41 --condition "$condition" \
-    --agent-model "$BENCH_MODEL" --agent-effort low --agent-max-calls 80 \
+    --agent-model "$BENCH_MODEL" --agent-effort medium --agent-max-calls 80 --jobs 2 \
     --key-file "$BENCH_KEY" --timeout 1800 \
     --output "results/$BENCH_RUN-$condition" || break
 done
 ```
 
-Keep the same model, source revision, effort, and call budget for both conditions. The 80-call cap is a smoke-test cost bound; budget exhaustion is **not** abstention. Five minutes means simulation time; `--timeout` is a separate wall-clock guard. If a model claims completion before the physical goal is met, the current harness holds its final pose through the remaining window; this can dominate wall-clock runtime. Inspect `valid_trial` before using a score. Match pair members with `bench.monitor.pair_result`.
+The sweep defaults to one worker; `--jobs 2` permits two independent trials on the host. Both conditions above run sequentially, each with two workers, so the total stays at two. On an error it stops admitting new trials and waits for active trials before exiting; collected evidence remains on disk. Do not stop the host until the command returns. More workers on one GPU may increase contention; compare throughput before increasing concurrency.
+
+The model above is the next comparison candidate, not a validated robot-control baseline. Keep the same model, source revision, effort, and call budget for both conditions. The 80-call cap is a smoke-test cost bound; budget exhaustion is **not** abstention. Five minutes means simulation time; `--timeout` is a separate wall-clock guard. If a model claims completion before the physical goal is met, the current harness holds its final pose through the remaining window; this can dominate wall-clock runtime. Inspect `valid_trial` before using a score. Match pair members with `bench.monitor.pair_result`.
 
 ## 4. Collect, inspect, stop
 
