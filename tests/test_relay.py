@@ -34,5 +34,36 @@ class RelayTest(unittest.TestCase):
         self.assertFalse(process_alive(['ssh', 'h'], 42, runner=runner, delay=0))
 
 
+class EvidenceTransferTest(unittest.TestCase):
+    def test_resumes_after_timeout_and_rsync_transport_failure(self):
+        from bench.relay import collect_evidence
+        calls = []
+        def runner(cmd, **kw):
+            calls.append((cmd, kw))
+            if len(calls) == 1:
+                raise subprocess.TimeoutExpired(cmd, kw['timeout'])
+            return subprocess.CompletedProcess(cmd, 12 if len(calls) == 2 else 0, '', '')
+        collect_evidence('host:/results/', '/local/', runner=runner, delay=0, timeout=600)
+        self.assertEqual(len(calls), 3)
+        for cmd, kw in calls:
+            self.assertIn('--partial', cmd)
+            self.assertEqual(kw['timeout'], 600)
+            self.assertEqual(cmd[-2:], ['host:/results/', '/local/'])
+
+    def test_does_not_retry_permission_or_file_errors(self):
+        from bench.relay import collect_evidence
+        runner, calls = fake([23])
+        with self.assertRaises(subprocess.CalledProcessError):
+            collect_evidence('host:/results/', '/local/', runner=runner, delay=0)
+        self.assertEqual(len(calls), 1)
+
+    def test_exhausted_timeouts_remain_errors(self):
+        from bench.relay import collect_evidence
+        def runner(cmd, **kw):
+            raise subprocess.TimeoutExpired(cmd, kw['timeout'])
+        with self.assertRaises(subprocess.TimeoutExpired):
+            collect_evidence('host:/results/', '/local/', runner=runner, attempts=2, delay=0)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from bench.catalog import TASKS,ADDITIONAL_TASKS
 from bench.protocol import prepare_output
-from bench.relay import process_alive,run_ssh
+from bench.relay import collect_evidence,process_alive,run_ssh
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--host',required=True);p.add_argument('--output',type=Path,required=True)
@@ -30,12 +30,12 @@ mode.add_argument('--probe');mode.add_argument('--agent-model')
 p.add_argument('--scene',action='append',default=[],metavar='KEY=VALUE');p.add_argument('--agent-effort',default='high');p.add_argument('--agent-max-calls',type=int,default=40)
 p.add_argument('--key-file',type=Path,default=Path(__file__).resolve().parents[2]/'.secrets/openrouter_api_key')
 p.add_argument('--timeout',type=float,default=3600.,help='wall-clock seconds per trial')
+p.add_argument('--transfer-timeout',type=float,default=600.,help='wall-clock seconds per evidence copy attempt')
 a=p.parse_args();out=prepare_output(a.output.resolve())
 # Unique per batch: remote outputs, logs and launch pidfiles must never collide with an earlier batch.
 batch_id=f'{out.name}-{time.strftime("%Y%m%d-%H%M%S")}'
 ssh=['ssh','-T','-o','BatchMode=yes','-o','ForwardAgent=no','-o','ConnectTimeout=15',
      '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=4',a.host]
-rsync=['rsync','-az','-e','ssh -T -o BatchMode=yes -o ForwardAgent=no']
 
 def remote(command,check=True):
     # Retries only SSH transport failures (exit 255); remote command failures pass through.
@@ -87,8 +87,8 @@ for index,tid in enumerate(ids):
             raise TimeoutError('Trial wall-clock timeout: '+tid)
         time.sleep(10.)
     evidence=out/'tasks'/tid;evidence.mkdir(parents=True)
-    run_ssh(rsync+[f'{a.host}:{remote_output}/',str(evidence)+'/']).check_returncode()
-    run_ssh(['scp','-q',a.host+':'+log,str(evidence/'runtime.log')]).check_returncode()
+    collect_evidence(f'{a.host}:{remote_output}/',str(evidence)+'/',timeout=a.transfer_timeout)
+    collect_evidence(a.host+':'+log,str(evidence/'runtime.log'),timeout=a.transfer_timeout)
     score=evidence/'score.json'
     if not score.exists():raise RuntimeError(tid+': runner exited without score.json; see runtime.log')
     report=json.loads(score.read_text());results.append({'task_id':tid,**report});atomic(out/'summary.json',results)
