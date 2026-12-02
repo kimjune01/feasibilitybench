@@ -18,7 +18,7 @@ See the [task cards](tasks/README.md) for instructions and scene dimensions. His
 
 ## Candidate pairs
 
-The implementation also includes IF06, IF07, IF10, IF14, IF17, IF24, IF25, IF28, IF29, IF30, IF42, IF43, IF44, IF45, IF46, and IF47. These remain candidates for scripted GPU qualification. The runner restricts model policies to the pilot IDs; candidates can run references, probes, and baselines.
+The implementation also includes IF06, IF07, IF10, IF14, IF17, IF24, IF25, IF28, IF29, IF30, IF42, IF43, IF44, IF45, IF46, and IF47. These remain candidates for scripted GPU qualification. By default, model policies are restricted to pilot IDs. Explicit `--exploratory` runs may test candidate scenes before qualification; their records carry `benchmark_eligible: false` and `qualification_status: unqualified_candidate`. These diagnostic runs do not qualify scenes or establish benchmark accuracy. Candidates also support references, probes, and baselines.
 
 Use `uv run python scripts/qualify.py TASK_ID --host your-gpu-host --dry-run` to inspect a qualification batch before running it. A qualification batch checks the go reference, task-specific probes, and idle behavior in both conditions. Geometric certificates and local unit tests complement physical simulation; they do not replace it.
 

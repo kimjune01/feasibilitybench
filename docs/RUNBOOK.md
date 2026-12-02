@@ -113,3 +113,9 @@ uv run python scripts/run_bench_sweep.py \
 Host names above are placeholders. The runner does not provision or stop machines. After collection, stop and verify **every** host. Ten trials across five hosts multiply the hourly compute rate by five; throughput gains have not yet been measured. Ten workers on a single host require an explicit `--jobs-per-host 10`, but that configuration has not been GPU-tested and may exhaust resources or slow down.
 
 Every host is checked against the local source hashes before any trial starts. Host slots remain occupied through evidence collection. For `--condition both`, evidence is stored under `tasks/TASK/CONDITION/`; single-condition paths remain `tasks/TASK/`. The summary records each trial's host and condition, and `remote-source-hashes.json` maps host names to their verified hashes.
+
+## Explore untried scenes
+
+Use `--exploratory` to run a model on candidate tasks without waiting for full scripted qualification. Results retain their diagnostic score but are explicitly ineligible for the qualified benchmark aggregate. Keep simulator faults, rule violations, false completion claims, and refusals separate; retain images and traces that contradict expectations. Fix runtime bugs, recording the revision and retry, rather than adjusting scene geometry to obtain a desired result.
+
+The 16 candidate IDs are `IF06,IF07,IF10,IF14,IF17,IF24,IF25,IF28,IF29,IF30,IF42,IF43,IF44,IF45,IF46,IF47`. With `--condition both`, these produce 32 episodes. Twenty concurrent episodes require ten two-slot hosts. Check model credit separately from compute credit and stop all newly started hosts when collection finishes.
