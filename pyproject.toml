@@ -1,0 +1,18 @@
+[project]
+name = "feasibilitybench"
+version = "0.1.0"
+description = "Paired robotic manipulation tasks for physical completion and abstention"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = ["inspect-robots==0.60.0", "numpy==1.26.4"]
+
+[project.optional-dependencies]
+scene-authoring = ["usd-core==26.11"]
+geometry-checks = [
+    "scipy>=1.11,<2",
+]
+
+[tool.uv]
+package = false
