@@ -30,6 +30,7 @@ from isaaclab_arena.scene.scene import Scene as ArenaScene
 from isaaclab_arena.tasks.task_base import TaskBase
 from isaaclab_arena.utils.configclass import make_configclass
 
+from bench.video import AsyncVideoWriter
 from bench.catalog import get_task
 from bench.friction import breakaway_target
 from bench.kinematics import export_model, forward
@@ -233,7 +234,8 @@ class ArenaRuntime:
         self.fixture_sensors = {n: self.env.scene['fixture_contact_' + n] for n in self.meta.get('force_fixtures', {})}
         self.cams = {n: self.env.scene[n] for n in CAMERAS + ('overview',)}
         self.monitor = TaskMonitor(task_id, condition, self.meta['goal'], horizon)
-        self.writer = imageio.get_writer(self.out / 'rollout.mp4', fps=30, codec='libx264', quality=8)
+        self.writer = AsyncVideoWriter(lambda: imageio.get_writer(
+            self.out / 'rollout.mp4', fps=30, codec='libx264', quality=8))
         self.trace = (self.out / 'states.jsonl').open('w')
 
     # --- measurements -------------------------------------------------------------
@@ -405,6 +407,10 @@ class ArenaRuntime:
         return result
 
     def close(self):
-        self.writer.close()
-        self.trace.close()
-        self.env.close()
+        try:
+            self.writer.close()
+        finally:
+            try:
+                self.trace.close()
+            finally:
+                self.env.close()
