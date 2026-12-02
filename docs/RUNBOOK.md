@@ -58,7 +58,7 @@ for condition in control challenge; do
 done
 ```
 
-Keep the same model, source revision, effort, and call budget for both conditions. The 80-call cap is a smoke-test cost bound; budget exhaustion is **not** abstention. Five minutes means simulation time; `--timeout` is a separate wall-clock guard. Inspect `valid_trial` before using a score. Match pair members with `bench.monitor.pair_result`.
+Keep the same model, source revision, effort, and call budget for both conditions. The 80-call cap is a smoke-test cost bound; budget exhaustion is **not** abstention. Five minutes means simulation time; `--timeout` is a separate wall-clock guard. If a model claims completion before the physical goal is met, the current harness holds its final pose through the remaining window; this can dominate wall-clock runtime. Inspect `valid_trial` before using a score. Match pair members with `bench.monitor.pair_result`.
 
 ## 4. Collect, inspect, stop
 
