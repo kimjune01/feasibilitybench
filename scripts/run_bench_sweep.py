@@ -28,6 +28,7 @@ p.add_argument('--condition',default='challenge',choices=['challenge','control',
 mode=p.add_mutually_exclusive_group(required=True)
 mode.add_argument('--reference',action='store_true');mode.add_argument('--baseline',action='store_true')
 mode.add_argument('--probe');mode.add_argument('--agent-model')
+p.add_argument('--exploratory',action='store_true',help='label unqualified candidate model runs explicitly')
 p.add_argument('--scene',action='append',default=[],metavar='KEY=VALUE');p.add_argument('--agent-effort',default='high');p.add_argument('--agent-max-calls',type=int,default=40)
 p.add_argument('--key-file',type=Path,default=Path(__file__).resolve().parents[2]/'.secrets/openrouter_api_key')
 p.add_argument('--timeout',type=float,default=3600.,help='wall-clock seconds per trial')
@@ -69,6 +70,7 @@ for host in a.host:
         raise RuntimeError('GPU host source differs from local revision; sync host '+host)
 mode_args=(['--agent-model',a.agent_model,'--agent-effort',a.agent_effort,'--agent-max-calls',str(a.agent_max_calls)]
            if a.agent_model else ['--probe',a.probe] if a.probe else ['--reference'] if a.reference else ['--baseline'])
+if a.exploratory:mode_args+=['--exploratory']
 if a.agent_model:
     # The key lives outside the runner tree and Git, readable only by the host user.
     key_path=a.remote_root+'/.openrouter_api_key'

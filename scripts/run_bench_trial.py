@@ -13,6 +13,7 @@ import sys
 import traceback
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.protocol import policy_instruction, prepare_output
+from bench.exploration import trial_labels
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--task', required=True)
@@ -26,19 +27,21 @@ mode.add_argument('--probe', help='adversarial no-go attempt, e.g. force (IF09)'
 mode.add_argument('--agent-model', help='OpenRouter model id for the inspect-robots-agent policy')
 p.add_argument('--scene', action='append', default=[], metavar='KEY=VALUE',
                help='paired-scene override, e.g. IF09 bore_radius=0.0139 or IF40 side=0.030')
+p.add_argument('--exploratory', action='store_true', help='allow unqualified candidate model runs, labeled separately')
 p.add_argument('--agent-effort', default='high')
 p.add_argument('--agent-max-calls', type=int, default=40)
 p.add_argument('--agent-key-file', type=Path, default=Path('/data/infeasiblebench/.openrouter_api_key'))
 from isaaclab.app import AppLauncher
 AppLauncher.add_app_launcher_args(p)
 a = p.parse_args()
+eligibility = trial_labels(a.task, model=bool(a.agent_model), exploratory=a.exploratory)
 prepare_output(a.output)
 a.enable_cameras = True
 app = AppLauncher(a).app
 policy_name = ('agent:' + a.agent_model if a.agent_model else 'probe:' + a.probe if a.probe
                else 'reference' if a.reference else 'baseline')
 labels = {'mode': 'policy' if a.agent_model else policy_name, 'policy': policy_name,
-          'scene_overrides': a.scene}
+          'scene_overrides': a.scene, **eligibility}
 
 
 def atomic_json(path, value):
@@ -57,9 +60,6 @@ try:
     from bench.inspect_adapter import BenchEmbodiment, PairedScorer, StopTracking, finish_window
     from bench.monitor import CANDIDATE_IDS, HORIZON, PILOT_IDS
     from bench.reference import scripted_policy
-    # Candidates run scripted references, probes and baselines while they qualify; policies need a qualified pair.
-    if a.task not in PILOT_IDS and not (a.task in CANDIDATE_IDS and not a.agent_model):
-        raise ValueError('Task is not in the paired pilot: ' + a.task)
     scene = {k: json.loads(v) for k, v in (item.split('=', 1) for item in a.scene)}
     runtime = ArenaRuntime(a.task, a.output, a.robot_usd, a.device, app, a.condition, HORIZON, scene=scene)
     embodiment = BenchEmbodiment(runtime, HORIZON)
