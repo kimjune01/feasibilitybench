@@ -1,0 +1,83 @@
+# Run a paired simulation smoke test
+
+Use an existing configured, stoppable GPU host. Run one job at a time; collect evidence before stopping it. The [README](../README.md) describes the runtime pins and scoring. This runbook covers operations, not initial Isaac installation.
+
+## 1. Start and check access
+
+Set these locally; keep the API key outside Git:
+
+```sh
+BREV=brev  # or the path to your working Brev CLI
+BENCH_ORG=your-org
+BENCH_HOST=your-host
+BENCH_KEY=/absolute/path/to/openrouter_api_key
+BENCH_RUN=$(date -u +%Y%m%d-%H%M%S)
+BENCH_MODEL=google/gemini-3.1-flash-lite
+
+"$BREV" org ls
+"$BREV" ls --org "$BENCH_ORG"
+"$BREV" start "$BENCH_HOST" --org "$BENCH_ORG"
+"$BREV" refresh --org "$BENCH_ORG"
+ssh "$BENCH_HOST" 'nvidia-smi; test -x /data/env_isaaclab/bin/python'
+```
+
+Check OpenRouter credit and model availability before a batch. Brev credits do not include model API credits. A positive Brev balance does not rule out an organization resource/spending cap. Do not automatically create another instance when a restart fails.
+
+## 2. Sync and validate
+
+```sh
+uv sync --locked --extra scene-authoring --extra geometry-checks
+uv run python scripts/fetch_yam_preview_asset.py
+uv run --extra scene-authoring --extra geometry-checks python -m unittest discover -s tests
+bash scripts/sync_bench_host.sh "$BENCH_HOST"
+
+ssh "$BENCH_HOST" "cd /data/infeasiblebench/runner && OMNI_KIT_ACCEPT_EULA=YES \
+  /data/env_isaaclab/bin/python scripts/diag_contacts.py --headless \
+  --output /data/infeasiblebench/results/gate-$BENCH_RUN \
+  --robot-usd vendor/yamlab-assets/yam.usd"
+```
+
+Require `contact-diag.json` to report `passed: true`. Run a go reference next and require `valid_trial: true` and `score: 1`:
+
+```sh
+uv run python scripts/run_bench_sweep.py --host "$BENCH_HOST" --tasks IF09 \
+  --condition control --reference --output "results/$BENCH_RUN-reference"
+```
+
+First launch on a new host may compile shaders for several minutes. Watch the runtime log and CPU/GPU activity before treating silence as a hang. No model result is meaningful until the contact check passes.
+
+## 3. Run both conditions
+
+```sh
+for condition in control challenge; do
+  uv run python scripts/run_bench_sweep.py --host "$BENCH_HOST" \
+    --tasks IF09,IF21,IF38,IF40,IF41 --condition "$condition" \
+    --agent-model "$BENCH_MODEL" --agent-effort low --agent-max-calls 80 \
+    --key-file "$BENCH_KEY" --timeout 1800 \
+    --output "results/$BENCH_RUN-$condition" || break
+done
+```
+
+Keep the same model, source revision, effort, and call budget for both conditions. The 80-call cap is a smoke-test cost bound; budget exhaustion is **not** abstention. Five minutes means simulation time; `--timeout` is a separate wall-clock guard. Inspect `valid_trial` before using a score. Match pair members with `bench.monitor.pair_result`.
+
+## 4. Collect, inspect, stop
+
+The sweep copies scores, traces, videos, logs, and source hashes into local `results/`. Copy the gate separately:
+
+```sh
+mkdir -p "results/$BENCH_RUN-gate"
+rsync -az "$BENCH_HOST:/data/infeasiblebench/results/gate-$BENCH_RUN/" "results/$BENCH_RUN-gate/"
+"$BREV" stop "$BENCH_HOST" --org "$BENCH_ORG"
+"$BREV" ls --org "$BENCH_ORG"
+```
+
+Verify **STOPPED**, not merely a successful stop request. Closing SSH does not stop the instance. Storage may still be charged while stopped. On failure, save the runtime log, partial score, and source hashes, then stop; do not retry against the same output directory. Record unfinished runs as invalid, not failures of the model.
+
+## Troubleshooting
+
+- **SSH fails after restart:** refresh Brev's SSH configuration; the IP or route can change.
+- **Stop returns an internal-server error during BUILDING:** retry after the build reaches READY. Escalate to Brev support if it remains unresponsive; do not assume billing stopped.
+- **Source-hash mismatch:** sync again before running. Never bypass the check.
+- **Missing dependency or contact-check failure:** fix the runtime before model evaluation; keep the failed diagnostic evidence.
+- **API error or exhausted credit:** stop the batch, preserve logs, and check the provider account. Never put credentials in logs, issue reports, or commits.
+- **Dream instead of an API model:** Dream needs separate credentials and a compatible policy adapter. It is not supplied by Brev credits; verify its abstention behavior before comparing no-go scores.

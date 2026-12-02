@@ -29,6 +29,8 @@ The asset downloader fetches a pinned YAM USD and upstream license into ignored 
 
 ## GPU runs
 
+For repeat runs, use the [short operations runbook](docs/RUNBOOK.md).
+
 The tested runtime uses Isaac Sim 5.1, Isaac Lab 2.3.2, IsaacLab-Arena revision `f479817431f6a02a6e40e4ea76d89203b59146d4`, Inspect Robots 0.60.0, and inspect-robots-agent 0.28.0. These GPU packages must be installed separately on a compatible NVIDIA host; `uv sync` installs the local tooling only. The following commands assume the configured host uses `/data/env_isaaclab/bin/python` and `/data/infeasiblebench`.
 
 ```sh
