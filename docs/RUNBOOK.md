@@ -96,3 +96,20 @@ Remaining experiments and their source patterns:
 - **Keep termination distinct from success.** [Inspect Robots' rollout](https://github.com/robocurve/inspect-robots/blob/772019598e42ccc7921a043dee3a2ea2692020ea/src/inspect_robots/rollout.py) exits on a terminal policy response; that response does not itself prove physical success. Ending false completion claims after a bounded settling interval would require a new FeasibilityBench protocol revision.
 
 First measure time spent in physics, rendering, image copies, video encoding, model calls, startup, and evidence transfer. Preserve every physics/scoring step while experimenting with recording cadence. Test score and event-time agreement against existing traces before adopting changes. If automatic transfer retries are exhausted, resume the recorded remote batch with `rsync -az --partial` into its existing local evidence folder; do not rerun a completed episode.
+
+## Ten trials at once across hosts
+
+Use five configured GPU hosts with two slots each. Sync and run the contact gate on **each** host first. This command queues both conditions for five tasks, giving ten separate episodes:
+
+```sh
+uv run python scripts/run_bench_sweep.py \
+  --host gpu-1 --host gpu-2 --host gpu-3 --host gpu-4 --host gpu-5 \
+  --jobs 10 --jobs-per-host 2 --condition both \
+  --tasks IF09,IF21,IF38,IF40,IF41 \
+  --agent-model "$BENCH_MODEL" --agent-effort medium --agent-max-calls 80 \
+  --key-file "$BENCH_KEY" --output "results/$BENCH_RUN-paired"
+```
+
+Host names above are placeholders. The runner does not provision or stop machines. After collection, stop and verify **every** host. Ten trials across five hosts multiply the hourly compute rate by five; throughput gains have not yet been measured. Ten workers on a single host require an explicit `--jobs-per-host 10`, but that configuration has not been GPU-tested and may exhaust resources or slow down.
+
+Every host is checked against the local source hashes before any trial starts. Host slots remain occupied through evidence collection. For `--condition both`, evidence is stored under `tasks/TASK/CONDITION/`; single-condition paths remain `tasks/TASK/`. The summary records each trial's host and condition, and `remote-source-hashes.json` maps host names to their verified hashes.
