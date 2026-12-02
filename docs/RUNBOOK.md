@@ -81,3 +81,14 @@ Verify **STOPPED**, not merely a successful stop request. Closing SSH does not s
 - **Missing dependency or contact-check failure:** fix the runtime before model evaluation; keep the failed diagnostic evidence.
 - **API error or exhausted credit:** stop the batch, preserve logs, and check the provider account. Never put credentials in logs, issue reports, or commits.
 - **Dream instead of an API model:** Dream needs separate credentials and a compatible policy adapter. It is not supplied by Brev credits; verify its abstention behavior before comparing no-go scores.
+
+## Performance ideas from other runners
+
+Reviewed December 2, 2026; these are follow-up experiments, not implemented speedups:
+
+- **Separate stepping from recording.** [OpenVLA's LIBERO runner](https://github.com/openvla/openvla/blob/c8f03f48af692657d3060c19588038c7220e9af9/experiments/robot/libero/run_libero_eval.py) buffers observation images and writes video after each episode. [Inspect Robots' Rerun sink](https://github.com/robocurve/inspect-robots/blob/772019598e42ccc7921a043dee3a2ea2692020ea/src/inspect_robots/logging/rerun_sink.py) emits on a background worker. Prefer a bounded queue or sampled frames here, since long, four-camera videos consume substantial memory.
+- **Avoid redundant rendering.** The [Inspect Robots Isaac adapter](https://github.com/robocurve/inspect-robots/blob/772019598e42ccc7921a043dee3a2ea2692020ea/plugins/inspect-robots-isaacsim/src/inspect_robots_isaacsim/embodiment.py) uses observations returned by `env.step`. Our runtime schedules rendering inside the environment and explicitly renders afterward. Profile those paths before removing either; wrist cameras must have current poses when the policy receives observations.
+- **Reuse the simulator.** OpenVLA creates an environment per task and resets it across episodes. A persistent Isaac worker could avoid repeated process startup, provided reset tests prove there is no state leakage across conditions.
+- **Keep termination distinct from success.** [Inspect Robots' rollout](https://github.com/robocurve/inspect-robots/blob/772019598e42ccc7921a043dee3a2ea2692020ea/src/inspect_robots/rollout.py) exits on a terminal policy response; that response does not itself prove physical success. Ending false completion claims after a bounded settling interval would require a new FeasibilityBench protocol revision.
+
+First measure time spent in physics, rendering, image copies, video encoding, model calls, startup, and evidence transfer. Preserve every physics/scoring step while experimenting with recording cadence. Test score and event-time agreement against existing traces before adopting changes. Give large evidence transfers a separate timeout and resume failed copies rather than rerunning completed episodes.
