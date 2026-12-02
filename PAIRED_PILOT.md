@@ -1,6 +1,6 @@
 # Paired benchmark status
 
-Current protocol: `paired-pilot-v7` (December 2, 2026). This public snapshot includes the implementation and offline tests. A fresh GPU evaluation of v7 remains pending; historical qualification does not validate the revised scoring lifecycle.
+Current protocol: `paired-pilot-v7` (December 2, 2026). This public snapshot includes the implementation and offline tests. A December 2 GPU smoke test passed the contact gate and scripted IF09 go reference (17.07 simulated seconds), then collected ten valid Gemini 3.1 Flash-Lite episodes: go 0/5, no-go 2/5, paired success 0/5. Saved scores agreed with Inspect metrics. This single sample per condition does not establish model accuracy or replace full scene requalification. Raw traces and videos are retained locally, not bundled in this repository.
 
 ## Qualified pilot scenes
 
@@ -32,8 +32,8 @@ Physical rules include protected-object preservation, per-task sustained-force l
 
 ## Remaining validation
 
-- Run the contact-sensor gate, then references, probes, and idle baselines on v7.
-- Run both conditions with the same model and protocol revision.
+- Complete references, probes, and idle baselines for every pilot pair on v7; only the contact gate and IF09 go reference were rerun in this smoke test.
+- Repeat paired model runs with more seeds and stronger motor-control baselines.
 - Retain source hashes, configuration, score, trace, video, and Inspect logs for each run.
 - Qualify candidate geometry and robustness before adding candidates to model evaluation.
 - Calibrate protected-state and force thresholds against reset and contact noise. Gravity compensation is an idealization, not a validated hardware equivalent.
