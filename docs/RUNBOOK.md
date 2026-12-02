@@ -1,6 +1,6 @@
 # Run a paired simulation smoke test
 
-Use an existing configured, stoppable GPU host. Start with at most two concurrent jobs per L40S; collect evidence before stopping it. The [README](../README.md) describes the runtime pins and scoring. This runbook covers operations, not initial Isaac installation.
+Use an existing configured, stoppable GPU host. Start with at most two concurrent jobs per L40S; collect evidence before stopping it. The [README](../README.md) describes the runtime pins and scoring. For a new disposable Ubuntu GPU host, copy and run `scripts/bootstrap_bench_host.sh` remotely before syncing. It installs the pinned Isaac runtime under `/data`, waits for package-manager locks during Brev startup, and prints `BOOTSTRAP_COMPLETE` on success. Do not run it over an active simulator environment.
 
 ## 1. Start and check access
 
