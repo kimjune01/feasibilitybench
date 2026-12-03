@@ -239,7 +239,16 @@ def linkage_draw(force=LINK_PUSH_N, pushes=LINK_PUSHES):
     route = [(cx - .06, cy - (lane - cx) - .03), (lane + .03, cy - (lane - cx) - .035), (lane + .012, cy + .03),
              (lane, seat - KNOB_BACK - .03)]
     plan = [wp([kx, ky, LINK_HOVER_Z], 1), wp([kx, ky, LINK_GRASP_Z], 1), wp([kx, ky, LINK_GRASP_Z], 0)]
-    plan += [wp([x, y, LINK_Z], 0, 'body') for x, y in route]
+    # Small Cartesian setpoint changes keep the slender knob inside the jaws.
+    # A single 53 mm jump lost the grasp on GPU before the linkage turned the corner.
+    previous = np.array([kx, ky])
+    for destination in route:
+        destination = np.asarray(destination)
+        count = max(1, math.ceil(np.linalg.norm(destination - previous) / .002))
+        for i in range(1, count + 1):
+            point = previous + (destination - previous) * (i / count)
+            plan.append(wp([*point, LINK_Z], 0, 'body', steps=6))
+        previous = destination
     plan += [wp([lane, seat - KNOB_BACK, LINK_Z], 0, 'body', contact=True, steps=PUSH_STEPS,
                 push={'dir': [0., 1., 0.], 'force': force, 'part': 'knob'}) for _ in range(pushes)]
     return plan + [wp([0, 0, LINK_GRASP_Z], 1, 'up', contact=True), wp([0, 0, LINK_HOVER_Z], 1, 'up', contact=True)]

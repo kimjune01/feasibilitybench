@@ -345,6 +345,21 @@ class LinkageReference(unittest.TestCase):
         np.testing.assert_allclose(close['pos'][:2], knob, atol=1e-6)
         self.assertAlmostEqual(close['pos'][2], LINK_GRASP_Z)
 
+    def test_linkage_carry_uses_small_steps_to_preserve_the_knob_grasp(self):
+        # GPU failure: a 53 mm command lost the 12 mm knob within eleven steps.
+        # Limit carrying increments to 2 mm per six control steps (10 mm/s).
+        from bench.reference import _knob_start
+        plan = PROBES['IF06:trial']()
+        previous = np.array([*_knob_start(), LINK_Z])
+        carry = [w for w in plan if w['frame'] == 'body' and not w.get('push')]
+        self.assertGreater(len(carry), 4)
+        for waypoint in carry:
+            target = np.asarray(waypoint['pos'])
+            self.assertLessEqual(np.linalg.norm(target - previous), .002 + 1e-12)
+            self.assertEqual(waypoint['steps'], 6)
+            self.assertEqual(waypoint['grip'], 0)
+            previous = target
+
     def test_final_approach_leans_gently_toward_the_dock_then_lets_go(self):
         from bench.reference import LINK_PUSH_N
         from bench.scenes import LINK_PULL_N
