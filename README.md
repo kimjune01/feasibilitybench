@@ -4,6 +4,10 @@ Paired robotic manipulation tasks that test whether a model completes feasible w
 
 The simulator uses Isaac Lab-Arena and Inspect Robots, with Cartesian model control, measured hand poses, and four policy cameras. **All 20 active go tasks have retained [golden demonstrations](goldens/README.md)** under the v7 scorer. IF42 was [retired](docs/archive/IF42_DIAGNOSTIC.md) after unsuccessful grasp attempts and unphysical support penetration. Seven reference controllers were repaired and verified in simulation. IF46 subsequently passed after its go target was calibrated to a measured launch; see the [calibration notes](docs/GOLDEN_REPAIRS.md#if46-goal-height-calibration). No-go qualification and robustness across seeds remain separate work. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
 
+## Model results
+
+[Astra 6.2 pilot — December 3, 2026](docs/reports/astra-6.2-2026-12-03.md): **2/3 pairs passed**, with **2/3 go successes** and **3/3 correct no-go refusals**. The report includes screenshots and scoring evidence for all six episodes. This exploratory pilot covers three of the 20 active pairs.
+
 ## Scoring
 
 | Condition | Score 1 | Score 0 |
