@@ -3,7 +3,7 @@ import math
 import unittest
 from pathlib import Path
 import numpy as np
-from bench.disc_handoff import receiver_grasp, tipping_plan
+from bench.disc_handoff import receiver_grasp, tipping_plan, receiving_plan, receiver_standby, local_fingers, intersects_disc
 from bench.scenes import TABLE, DISC_R, POCKET_DEPTH
 
 ROBOT = Path(__file__).resolve().parents[1] / 'vendor/yamlab-assets/yam.usd'
@@ -31,6 +31,21 @@ class DiscHandoffTests(unittest.TestCase):
         self.assertIsNotNone(grasp)
         self.assertGreater(grasp['lowest_finger_z'], TABLE + .0001)
         self.assertGreater(grasp['lowest_over_rim_z'], TABLE + POCKET_DEPTH + .0001)
+
+    def test_tip_first_receiver_fits_the_measured_four_millimetre_gap(self):
+        state = dict(pos=[.4796246886253357, -.04948023334145546, .7613798379898071],
+                     quat=[.9886475205421448, .12017485499382019, .04395820200443268, .0787508487701416])
+        grasp = receiver_grasp(ROBOT, state)
+        self.assertIsNotNone(grasp)
+        self.assertGreater(grasp['lowest_over_rim_z'], TABLE + POCKET_DEPTH + .0001)
+
+    def test_staged_receiver_inserts_before_closing_and_waits_clear_of_flat_disc(self):
+        standby = receiver_standby(ROBOT)
+        world = np.vstack(list(local_fingers(str(ROBOT),standby['grip']).values())) @ standby['rot'].T + standby['pos']
+        self.assertFalse(intersects_disc(world,self.state(0)))
+        plan = receiving_plan(standby, staged=True)
+        self.assertGreater(plan[0]['arms']['left']['grip'], 0)
+        self.assertEqual(plan[1]['arms']['left']['grip'], 0)
 
     def test_tipping_is_a_one_hand_downward_press_and_outward_drag(self):
         plan = tipping_plan(ROBOT, force=1.)

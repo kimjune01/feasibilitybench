@@ -21,7 +21,7 @@ rt = None
 try:
     import numpy as np
     import bench.arena_runtime as ar
-    from bench.disc_handoff import tipping_plan, receiver_grasp, receiving_plan
+    from bench.disc_handoff import tipping_plan, receiver_grasp, receiving_plan, receiver_standby
     from bench.reference import ReferenceController, wp
     from bench.kinematics import quaternion_matrix
     from bench.pinch_diagnostic import lowest_point_z
@@ -62,11 +62,14 @@ try:
                 left(wp([*DISC_MAT_CENTER,.785],1.,'body',rot=rot,steps=60,contact=True)),
                 left(wp([0,0,.88],1.,'up',rot=rot,steps=90,contact=True)),
                 left(wp([0,0,.88],1.,'up',rot=rot,steps=60,contact=True))]
-    phase = 'tip'; ready_steps = 0; grasp = None
-    ref = controller(tipping_plan(a.robot_usd,a.force,a.edge_inset,a.drag))
+    phase = 'stage_receiver'; ready_steps = 0; grasp = None
+    standby = receiver_standby(a.robot_usd)
+    stage_plan = [{'arms':{'left':wp(standby['pos']+offset,standby['grip'],rot=standby['rot'],steps=90)}}
+                  for offset in (np.array([0,.05,.05]),np.array([0,.015,.015]),np.zeros(3))]
+    ref = controller(stage_plan)
     summary = dict(mode='diagnostic',benchmark_eligible=False,force=a.force,edge_inset=a.edge_inset,
                    drag=a.drag,max_tilt_deg=0.,max_raised_edge_z=TABLE,max_lowest_point_z=-1.,
-                   receiver_started=False,receiver_grasped=False,phase_transitions=[{'phase':'tip','step':0}])
+                   receiver_started=False,receiver_grasped=False,phase_transitions=[{'phase':phase,'step':0}])
     error = None
     def vectors(t):
         return {k:(v.tolist() if np.isfinite(v).all() else None) for k,v in zip(paths,t)}
@@ -75,6 +78,9 @@ try:
             while rt.steps < 9000:
                 cmd = ref.act(rt.joints())
                 if cmd['type'] == 'stop':
+                    if phase == 'stage_receiver':
+                        phase = 'tip'; ref = controller(tipping_plan(a.robot_usd,a.force,a.edge_inset,a.drag))
+                        summary['phase_transitions'].append(dict(phase=phase,step=rt.steps)); continue
                     if phase == 'tip': raise RuntimeError('Tipping did not create room for the receiving finger')
                     if phase == 'receive':
                         if not bilateral_left(): raise RuntimeError('Receiving gripper did not secure both sides of the disc')
@@ -101,17 +107,18 @@ try:
                     if phase == 'tip':
                         candidate = receiver_grasp(a.robot_usd,state)
                         ready_steps = ready_steps+1 if candidate is not None else 0
-                        if ready_steps >= 3:
+                        if ready_steps >= 1:
                             grasp = candidate; transition = True; break
-                    elif phase == 'receive' and ref.index <= 32:
-                        if receiver_grasp(a.robot_usd,state) is None:
+                    elif phase == 'receive' and ref.index == 1:
+                        left_contacts = any('/World/LeftArm/' in hand for _,hand in rt.contact_pairs)
+                        if receiver_grasp(a.robot_usd,state) is None and not left_contacts:
                             raise RuntimeError('Raised edge closed before the receiver was underneath')
                     if rt.monitor.completion_step is not None: break
                 if rt.monitor.completion_step is not None: break
                 if transition:
                     phase = 'receive'; summary['receiver_started'] = True
                     summary['phase_transitions'].append(dict(phase=phase,step=rt.steps))
-                    ref = controller(receiving_plan(grasp))
+                    ref = controller(receiving_plan(grasp,staged=True))
         except Exception as exc:
             error = f'{type(exc).__name__}: {exc}'
     summary.update(steps=rt.steps,error=error,monitor=rt.score(error),final_position=rt.body_states()['disc']['pos'])

@@ -41,31 +41,71 @@ def receiver_grasp(robot_usd, state, grip=.24):
     normal, north = r[:, 2], r[:, 1]
     if normal[2] < .45 or north[2] < .15:
         return None
-    # Jaw axis is the disc normal; tool axis approaches along the disc plane from its raised side.
-    rot = np.column_stack([-normal, np.cross(-north, -normal), -north])
     clouds = local_fingers(str(robot_usd), grip)
+    all_points = np.vstack(list(clouds.values()))
     lower = max(clouds.values(), key=lambda v: v[:, 0].mean())
-    distal = lower[lower[:, 2] > -.008]
-    inner = distal[distal[:, 0] <= distal[:, 0].min() + .0005]
-    pad = min(inner, key=lambda v: abs(v[1]) + abs(v[2] + .004))
-    underside = np.asarray(state['pos']) + r @ np.array([0., DISC_R - .0015, 0.])
-    pos = underside - rot @ pad - .0005 * normal
-    world = np.vstack(list(clouds.values())) @ rot.T + pos
-    lowest = float(world[:, 2].min())
-    radius = np.linalg.norm(world[:, :2] - DISC_SEAT, axis=1)
-    over_rim = (radius > DISC_R + POCKET_GAP) & (radius < POCKET_OUTER)
-    rim_lowest = float(world[over_rim, 2].min()) if over_rim.any() else float('inf')
-    if lowest <= TABLE + .0001 or rim_lowest <= TABLE + POCKET_DEPTH + .0001:
-        return None
-    return dict(pos=pos, rot=rot, grip=grip, lowest_finger_z=lowest, lowest_over_rim_z=rim_lowest,
-                raised_edge_z=float((np.asarray(state['pos']) + r @ [0, DISC_R, 0])[2]))
+    actual_pitch = math.degrees(math.atan2(north[2], normal[2]))
+    def candidate(pitch, inset, pad_z):
+        rec = r @ Rotation.from_euler('x', pitch - actual_pitch, degrees=True).as_matrix()
+        n, t = rec[:, 2], rec[:, 1]
+        rot = np.column_stack([-n, np.cross(-t, -n), -t])
+        distal = lower[abs(lower[:, 2] - pad_z) < .0015]
+        if not len(distal): return None
+        inner = distal[distal[:, 0] <= distal[:, 0].min() + .0003]
+        pad = min(inner, key=lambda v: abs(v[1]) + abs(v[2] - pad_z))
+        underside = np.asarray(state['pos']) + r @ [0., DISC_R - inset, 0.]
+        pos = underside - rot @ pad - .0003 * normal
+        world = all_points @ rot.T + pos
+        lowest = float(world[:, 2].min())
+        radius = np.linalg.norm(world[:, :2] - DISC_SEAT, axis=1)
+        over_rim = (radius > DISC_R + POCKET_GAP) & (radius < POCKET_OUTER)
+        rim_lowest = float(world[over_rim, 2].min()) if over_rim.any() else float('inf')
+        if lowest <= TABLE + .0001 or rim_lowest <= TABLE + POCKET_DEPTH + .0001:
+            return None
+        if intersects_disc(world, state, padding=-.0001): return None
+        return dict(pos=pos, rot=rot, grip=grip, lowest_finger_z=lowest, lowest_over_rim_z=rim_lowest,
+                    receiver_pitch_deg=pitch,
+                    raised_edge_z=float((np.asarray(state['pos']) + r @ [0, DISC_R, 0])[2]))
+    aligned = candidate(actual_pitch, .0015, -.004)
+    if aligned is not None: return aligned
+    alternatives = [g for pitch in (20, 30, 40, 50, 60, 70)
+                    if (g := candidate(pitch, .0003, .0015)) is not None]
+    return max(alternatives, key=lambda g: min(g['lowest_finger_z']-TABLE,
+               g['lowest_over_rim_z']-TABLE-POCKET_DEPTH), default=None)
 
 
-def receiving_plan(grasp):
+def intersects_disc(world_points, state, padding=0.):
+    r = quaternion_matrix(state['quat'])
+    local = (world_points - state['pos']) @ r
+    radius = DISC_R - local[:, 2] * math.tan(math.radians(DISC_BEVEL))
+    return bool(np.any((local[:, 2] > -padding) & (local[:, 2] < DISC_T + padding)
+                       & (np.linalg.norm(local[:, :2], axis=1) < radius + padding)))
+
+
+def receiver_standby(robot_usd):
+    # Stage beside an anticipated raised edge; this does not change the physical disc.
+    angle = math.radians(14)
+    anticipated = dict(pos=[*DISC_SEAT, TABLE+.0015],
+                       quat=[math.cos(angle/2), math.sin(angle/2), 0, 0])
+    grasp = receiver_grasp(robot_usd, anticipated)
+    if grasp is None: raise ValueError('No receiving standby pose')
+    flat = dict(pos=[*DISC_SEAT,TABLE], quat=[1,0,0,0])
+    local = np.vstack(list(local_fingers(str(robot_usd), grasp['grip']).values()))
+    for out in np.linspace(.001, .03, 30):
+        pos = grasp['pos'] + [0,float(out),0]
+        world = local @ grasp['rot'].T + pos
+        if not intersects_disc(world,flat,padding=.001):
+            return {**grasp, 'pos':pos}
+    raise ValueError('Receiving standby would intersect the flat disc')
+
+
+def receiving_plan(grasp, staged=False):
     pos, rot, grip = grasp['pos'], grasp['rot'], grasp['grip']
     outward = -rot[:, 2]
     def left(at, g=grip, steps=6, contact=True):
         return {'arms': {'left': wp(at, g, rot=rot, steps=steps, contact=contact)}}
+    if staged:
+        return [left(pos,steps=3),left(pos,0.,steps=30),left(pos,0.,steps=15)]
     return [left(pos + .06*outward + [0,0,.03], steps=90, contact=False),
             left(pos + .03*outward, steps=60, contact=False),
             *[left(pos + float(d)*outward) for d in np.linspace(.029, 0., 30)],
