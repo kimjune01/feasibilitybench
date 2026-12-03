@@ -105,3 +105,12 @@ The original closed-finger strike never contacted the cap. Its vertex-only geome
 The historical speed search and ideal carried-rise calculation are design estimates, not a demonstrated launch or an exhaustive no-go certificate. The catalog and source comments now say so. Geometry, actuator limits, physics, timer and success monitor remain unchanged. IF46 remains unqualified.
 
 Validation on the retained defaults: 536 tests run, six optional tests skipped; the suite passed. The IF30 archive and all 4,437 video frames were independently verified. All ten organization instances were verified STOPPED after collection.
+
+
+## IF46 goal-height calibration
+
+After the full-speed shoulder/elbow strike repeatedly fell short, the go target was intentionally lowered at the user's request. The ball-centre goal is now **0.960 m** instead of **1.036943 m**, a 76.9 mm reduction. This requires a 102.4 mm rise above the level cup. The physical bell underside is **0.989335 m**; a ball centred at 0.968 m touches it. The earlier 0.983681 m launch therefore leaves 15.7 mm of predicted physical-contact margin. This replaces the ideal carried-rise fraction with a measured calibration.
+
+Only the go bell height and its tube length change. The no-go height, reference motion, actuator limits, physics, timer and scoring tolerance stay the same. Earlier unsuccessful runs remain evidence for the old target; they are not relabelled as successes. The height scorer uses the existing 8 mm allowance below physical contact, so the scored crossing must be distinguished from a measured bell impact.
+
+The canonical reference at source `2ad61a6435aec381f5d718234800f7958d2ef84f` scored **1** at **step 92 / 3.0667 simulated seconds**, with no violations or fall. The final measured ball centre was 0.960433 m, moving upward at 0.685946 m/s. The normal early-completion rule ended the episode there, before bell impact. The golden retains this successful scored crossing, all 93 video frames, action/state traces, scene, exact source and runtime inventory. No model calls were made. All 537 tests passed with six optional skips; the contact diagnostic also passed.

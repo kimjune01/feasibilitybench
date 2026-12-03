@@ -1,6 +1,6 @@
 # Go goldens
 
-**19 of 21 implemented go tasks have retained successful simulator demonstrations.** A golden requires canonical-scene completion within 300 simulated seconds, under the normal physical rules and success monitor. Script existence, a clean process exit, an IK solution, or a partial grasp is insufficient.
+**20 of 21 implemented go tasks have retained successful simulator demonstrations.** A golden requires canonical-scene completion within 300 simulated seconds, under the normal physical rules and success monitor. Script existence, a clean process exit, an IK solution, or a partial grasp is insufficient.
 
 | Task | Retained go evidence |
 | --- | --- |
@@ -23,14 +23,14 @@
 | IF43 — Three buttons at once | **Passed: 6.40 s / 192 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF43.tar.gz), [manifest](IF43.json) |
 | IF44 — Two buttons in a box | **Passed: 5.23 s / 157 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF44.tar.gz), [manifest](IF44.json) |
 | IF45 — Lights Out | **Passed: 13.17 s / 395 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF45.tar.gz), [manifest](IF45.json) |
-| IF46 — Seesaw high striker | Unproven — Full plunger stroke demonstrated; best ball height 0.984 m against the unchanged 1.037 m goal. |
+| IF46 — Seesaw high striker | **Passed: 3.07 s / 92 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r4/IF46.tar.gz), [manifest](IF46.json). Calibrated 0.960 m go target. |
 | IF47 — Spring-return dial | **Passed: 12.40 s / 372 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF47.tar.gz), [manifest](IF47.json) |
 
-IF09 reuses its earlier December 2 success. The remaining 20 references were attempted once on the original source; six controller repairs were then tested on only the affected tasks. All six retries succeeded. A further 14 reference episodes targeted the three unproven tasks: IF30 succeeded after regrasping around a camera/wall collision. IF42 and IF46 remain unproven; all failed attempts remain locally available. No model calls were made.
+IF09 reuses its earlier December 2 success. The remaining 20 references were attempted once on the original source; six controller repairs were then tested on only the affected tasks. All six retries succeeded. A further 14 reference episodes targeted the three unproven tasks: IF30 succeeded after regrasping around a camera/wall collision. IF46 then passed one further episode after its go target was lowered to 0.960 m. IF42 remains unproven; all failed attempts remain locally available. No model calls were made.
 
-The [repair notes](../docs/GOLDEN_REPAIRS.md) record the observed failures, source inspiration, tests and successful retries. Task geometry, robot physics, force limits and success criteria were not changed. Reference motion was slowed through difficult carries and tight clearances; IF30 also changes grasp between short insertion carries.
+The [repair notes](../docs/GOLDEN_REPAIRS.md) record the observed failures, source inspiration, tests and successful retries. The controller repairs preserved task geometry, robot physics, force limits and success criteria. The subsequent [IF46 calibration](../docs/GOLDEN_REPAIRS.md#if46-goal-height-calibration) intentionally lowers its go bell and shortens the tube; the no-go scene and scoring tolerance are unchanged. Its trace demonstrates the scored height crossing, not a measured bell impact. Reference motion was slowed through difficult carries and tight clearances; IF30 also changes grasp between short insertion carries.
 
-Every bundle contains the video, per-step actions and object states, scene USD and specification, binary score, verified source hashes, exact benchmark source snapshot, and GPL license. Baseline and IF30 bundles also include their captured runtime package inventory. Each video's frame count was checked against the state trace (one initial frame plus one per control step). The manifest pins the source revision and SHA-256 of every file and the archive. The original scene specification's v5 label is retained verbatim; the score uses v7.
+Every bundle contains the video, per-step actions and object states, scene USD and specification, binary score, verified source hashes, exact benchmark source snapshot, and GPL license. Baseline, IF30 and IF46 bundles also include their captured runtime package inventory. Each video's frame count was checked against the state trace (one initial frame plus one per control step). The manifest pins the source revision and SHA-256 of every file and the archive. The original scene specification's v5 label is retained verbatim; the score uses v7.
 
 These privileged scripted demonstrations establish physical feasibility at their captured revisions, not model performance, no-go impossibility, pair qualification, or robustness across seeds. Changing geometry, physics, scoring, or the robot requires new evidence before carrying the claim forward.
 
