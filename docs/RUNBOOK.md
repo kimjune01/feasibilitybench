@@ -148,3 +148,23 @@ An exhausted scripted reference now gets five simulated seconds to settle, then 
 
 
 Carried-object reference waypoints now require the object itself to track the target. If a grasp fails, inspect the first lost contact or failed lift rather than chasing the object with later IK commands. For tight fixtures, include cameras, mounts and finger edges in clearance checks. IF30's retained reference uses repeated short regrasp/carry motions; a clear object-only path was insufficient. See the [follow-up results](GOLDEN_REPAIRS.md#follow-up-if30-proved-if42-and-if46-still-unproven).
+
+## External subagent exploration
+
+`scripts/run_external_policy.py` accepts an external policy through sequenced JSON files. It uses the existing Cartesian adapter, 30 Hz physics and task scorer, but does not use the OpenRouter agent plugin or Inspect's evaluation loop. All such runs are labeled exploratory and benchmark-ineligible. A subagent's filesystem access is restricted by instructions, not a security sandbox, so do not present this as a fully isolated blind evaluation.
+
+Run the contact gate first. Copy this script explicitly in addition to the standard sync. Give the policy a fresh context, only the client command and public directory, and no task IDs, condition labels, goldens, object poses or source access. Keep the output directory private from the policy's workflow.
+
+```sh
+# On the GPU host; choose fresh output and public paths.
+/data/env_isaaclab/bin/python scripts/run_external_policy.py --headless \
+  --task IF29 --condition control --policy-name gpt-6-astra \
+  --robot-usd vendor/yamlab-assets/yam.usd \
+  --output /data/run-NEW/evidence --public /data/run-NEW/actor
+
+# Local policy client: status downloads only public observations and images.
+uv run python scripts/external_policy_client.py \
+  --host "$BENCH_HOST" --public /data/run-NEW/actor --local /tmp/policy-NEW status
+```
+
+Replace `status` with `act '{"type":"move","right":{"z":0.95}}'` to submit a move. Each arm accepts any subset of `x,y,z,roll,pitch,yaw,gripper`; omitted dimensions retain their measured values. Optional `steps` slows interpolation, up to 600 steps per command. Cartesian speed bounds and IK checks still apply. `hold` keeps measured joints for the requested steps. `done` and `give_up` record explicit verdicts and use the normal scoring/settling window. A client timeout means use `status`, not resubmit the action. Idle timeouts and decision-budget exhaustion produce invalid trials, never implicit abstentions. Policy thinking time does not advance simulation time. Retain `policy-commands.jsonl` alongside the normal traces and video; collect evidence and verify the host is stopped afterward.
