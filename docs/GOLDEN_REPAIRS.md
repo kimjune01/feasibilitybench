@@ -49,3 +49,9 @@ The same bounded-motion interface applies. Only `barrel_go`'s horizontal carryin
 - **Kill condition:** An increment exceeds 2 mm, the grip opens, or either original endpoint moves.
 
 Physical acceptance still requires a successful GPU retry and a validated golden bundle.
+
+## IF10 and IF17: vertical motion through tight clearances
+
+Baseline traces reproduce distinct clearance failures. IF10 reaches the cover's seat but tips by about 3.3 degrees during its large descent and remains 2 mm proud after release. IF17 aligns the ring under the cap, then loses the grasp during the large upward move; the ring stays caught and tilted on the cap. Finishing the plans and waiting does not recover either placement.
+
+The local repair applies the same bounded Cartesian-segment behavior to the cover's descent and the ring's lift past the cap. Both preserve the original endpoints and alignment tolerances, using at most 2 mm increments. The approach, grip, later movements, release, scene and scoring stay unchanged. Tests `ClearanceApproachPacing` check direction, increments, endpoint positions and tolerances; the reference and scene suites remain the local regression checks. Physical success requires the GPU retries, not those unit tests.

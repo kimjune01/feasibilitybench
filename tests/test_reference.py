@@ -395,3 +395,31 @@ class BarrelCarryPacing(unittest.TestCase):
             self.assertLessEqual(np.linalg.norm(np.subtract(current['pos'], previous['pos'])), .002 + 1e-12)
             self.assertEqual(current['grip'], 0)
             self.assertEqual(current['steps'], 6)
+
+
+class ClearanceApproachPacing(unittest.TestCase):
+    def test_cover_descent_preserves_alignment_in_small_vertical_steps(self):
+        from bench.reference import cover_go, COVER_CARRY, COVER_ALIGN, _SEAT_Z
+        from bench.scenes import COVER_SEAT
+        path = [w for w in cover_go() if w['frame'] == 'body' and w['grip'] == 0
+                and np.allclose(w['pos'][:2], COVER_SEAT)]
+        self.assertGreater(len(path), 2)
+        self.assertAlmostEqual(path[0]['pos'][2], COVER_CARRY)
+        self.assertAlmostEqual(path[-1]['pos'][2], _SEAT_Z + .001)
+        for a, b in zip(path, path[1:]):
+            self.assertLessEqual(a['pos'][2] - b['pos'][2], .002 + 1e-12)
+            self.assertGreater(a['pos'][2], b['pos'][2])
+            self.assertEqual(b['tol'], COVER_ALIGN)
+
+    def test_ring_lifts_past_cap_with_small_aligned_vertical_steps(self):
+        from bench.reference import ring_go, RING_BELOW_CAP, RING_CLEAR, RING_ALIGN
+        from bench.scenes import POST_AXIS
+        path = [w for w in ring_go() if w['frame'] == 'body' and w['grip'] == 0
+                and np.allclose(w['pos'][:2], POST_AXIS) and w['pos'][2] >= RING_BELOW_CAP]
+        self.assertGreater(len(path), 2)
+        self.assertAlmostEqual(path[0]['pos'][2], RING_BELOW_CAP)
+        self.assertAlmostEqual(path[-1]['pos'][2], RING_CLEAR)
+        for a, b in zip(path, path[1:]):
+            self.assertLessEqual(b['pos'][2] - a['pos'][2], .002 + 1e-12)
+            self.assertGreater(b['pos'][2], a['pos'][2])
+            self.assertEqual(b['tol'], RING_ALIGN)

@@ -438,7 +438,11 @@ def ring_set_back():
 
 
 def ring_go():
-    return ring_pick() + [ring_wp(POST_AXIS, RING_CLEAR), ring_wp(RING_SPOT, RING_CLEAR),
+    # Preserve the sub-millimetre cap clearance instead of arcing through a long joint move.
+    count = math.ceil((RING_CLEAR - RING_BELOW_CAP) / .002)
+    lift = [ring_wp(POST_AXIS, RING_BELOW_CAP + (RING_CLEAR - RING_BELOW_CAP) * i / count,
+                    tol=RING_ALIGN, steps=6) for i in range(1, count + 1)]
+    return ring_pick() + lift + [ring_wp(RING_SPOT, RING_CLEAR),
                           ring_wp(RING_SPOT, TABLE + RING_HEIGHT / 2 + .001), ring_wp(RING_SPOT, TABLE + RING_HEIGHT / 2 + .001, 1),
                           wp([0, 0, .90], 1, 'up')]
 
@@ -474,7 +478,12 @@ def cover_pick():
 
 
 def cover_go():
-    return cover_pick() + [cover_wp(COVER_SEAT, _SEAT_Z + .001, tol=COVER_ALIGN), cover_wp(COVER_SEAT, _SEAT_Z + .001, 1),
+    # Lower vertically through the seat's 1 mm clearance; a large joint move tips the rim.
+    seat = _SEAT_Z + .001
+    count = math.ceil((COVER_CARRY - seat) / .002)
+    descent = [cover_wp(COVER_SEAT, COVER_CARRY + (seat - COVER_CARRY) * i / count,
+                        tol=COVER_ALIGN, steps=6) for i in range(1, count + 1)]
+    return cover_pick() + descent + [cover_wp(COVER_SEAT, seat, 1),
                            wp([0, 0, .90], 1, 'up')]
 
 
