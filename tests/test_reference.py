@@ -270,7 +270,9 @@ class CaddyReference(unittest.TestCase):
             self.assertAlmostEqual(SHELF_BOARD_X - place['pos'][0] - side / 2, .001)
             self.assertLess(place['pos'][2] - SHELF_TOP, .0015)  # a millimetre's drop at most
             carry = [w for w in plan[:release] if w['frame'] == 'body']
-            self.assertTrue(all(w['pos'][2] >= SHELF_TOP + BOARD_HEIGHT + .01 for w in carry[:-1]))  # clears the board top
+            for before, after in zip(carry, carry[1:]):
+                if before['pos'][:2] != after['pos'][:2]:
+                    self.assertTrue(all(w['pos'][2] >= SHELF_TOP + BOARD_HEIGHT + .01 for w in (before, after)))
             self.assertGreater(plan[-1]['pos'][2], .85)
 
     def test_wedge_probe_presses_it_into_the_board_before_letting_go(self):
@@ -423,3 +425,34 @@ class ClearanceApproachPacing(unittest.TestCase):
             self.assertLessEqual(b['pos'][2] - a['pos'][2], .002 + 1e-12)
             self.assertGreater(b['pos'][2], a['pos'][2])
             self.assertEqual(b['tol'], RING_ALIGN)
+
+
+class RemainingCarryPacing(unittest.TestCase):
+    def test_two_arm_box_carry_keeps_both_targets_together_and_small(self):
+        from bench.reference import box_go, BOX_LIFT
+        from bench.scenes import CRATE_TOP, CRATE_CENTER, LIFT_START
+        moves = [w['arms'] for w in box_go() if 'arms' in w and w['arms']['right']['frame'] == 'body'
+                 and w['arms']['right']['pos'][2] == CRATE_TOP + BOX_LIFT]
+        self.assertGreater(len(moves), 3)
+        np.testing.assert_allclose(moves[0]['right']['pos'][:2], LIFT_START)
+        np.testing.assert_allclose(moves[-1]['right']['pos'][:2], CRATE_CENTER)
+        for previous, current in zip(moves, moves[1:]):
+            self.assertEqual(current['left']['pos'], current['right']['pos'])
+            distance = np.linalg.norm(np.subtract(current['right']['pos'], previous['right']['pos']))
+            self.assertLessEqual(distance, .002 + 1e-12)
+            if distance > 0: self.assertEqual(current['right']['steps'], 6)
+            self.assertEqual(current['right']['grip'], 0)
+
+    def test_caddy_descent_keeps_the_original_shelf_alignment(self):
+        from bench.reference import caddy_set_down, CADDY_CARRY_Z, CADDY_ALIGN
+        from bench.scenes import GO_CADDY, SHELF_TOP
+        moves = [w for w in caddy_set_down(GO_CADDY) if w['frame'] == 'body']
+        descent = moves[1:]
+        self.assertGreater(len(descent), 2)
+        self.assertAlmostEqual(descent[0]['pos'][2], CADDY_CARRY_Z)
+        self.assertAlmostEqual(descent[-1]['pos'][2], SHELF_TOP + .001)
+        for previous, current in zip(descent, descent[1:]):
+            np.testing.assert_allclose(current['pos'][:2], previous['pos'][:2])
+            self.assertLessEqual(previous['pos'][2] - current['pos'][2], .002 + 1e-12)
+            self.assertGreater(previous['pos'][2], current['pos'][2])
+            self.assertEqual(current['tol'], CADDY_ALIGN)

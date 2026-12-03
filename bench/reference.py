@@ -266,9 +266,12 @@ WEDGE_N, WEDGE_PUSHES = 15., 40
 
 def caddy_set_down(side):
     (sx, sy), (x, y) = CADDY_START, (SHELF_BOARD_X - side / 2 - CADDY_GAP, SHELF_Y)
+    seat = SHELF_TOP + .001
+    count = math.ceil((CADDY_CARRY_Z - seat) / .002)
+    descent = [wp([x, y, CADDY_CARRY_Z + (seat - CADDY_CARRY_Z) * i / count], 0, 'body',
+                  tol=CADDY_ALIGN, steps=6) for i in range(1, count + 1)]
     return [wp([sx, sy, CADDY_HOVER_Z], 1), wp([sx, sy, CADDY_GRASP_Z], 1), wp([sx, sy, CADDY_GRASP_Z], 0),
-            wp([sx, sy, CADDY_CARRY_Z], 0, 'body'), wp([x, y, CADDY_CARRY_Z], 0, 'body', tol=CADDY_ALIGN),
-            wp([x, y, SHELF_TOP + .001], 0, 'body', tol=CADDY_ALIGN)]
+            wp([sx, sy, CADDY_CARRY_Z], 0, 'body'), wp([x, y, CADDY_CARRY_Z], 0, 'body', tol=CADDY_ALIGN), *descent]
 
 
 def caddy_release(base_z):
@@ -619,9 +622,12 @@ def box_grip():
 def box_go():
     held, over = [*LIFT_START, CRATE_TOP + BOX_LIFT], [*CRATE_CENTER, CRATE_TOP + BOX_LIFT]
     seat = [*CRATE_CENTER, CRATE_TOP + .001]
+    count = math.ceil(math.dist(held, over) / .002)
+    carry = [hands(lambda s: wp([a + (b - a) * i / count for a, b in zip(held, over)], 0, 'body', steps=6))
+             for i in range(1, count + 1)]
     return [*box_grip(), hands(lambda s: wp(held, 0, 'body')),
             hands(lambda s: wp(held, 0, 'body', steps=BOX_HOLD_STEPS)),
-            hands(lambda s: wp(over, 0, 'body')), hands(lambda s: wp(seat, 0, 'body')),
+            *carry, hands(lambda s: wp(seat, 0, 'body')),
             hands(lambda s: wp(seat, HANDLE_OPEN, 'body', contact=True)),
             hands(lambda s: wp([0, 0, BOX_RETREAT_Z], HANDLE_OPEN, 'up', contact=True))]
 
