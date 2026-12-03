@@ -173,8 +173,8 @@ SPEED_MARGIN = 1.03          # for what the search may have missed
 STRIKE = {'side': 'right', 'speed': 1.0485,
           'q': [1.034846, 1.213134, 0.446017, 0.358514, 0.108788, -1.84272],
           'qdot': [-1.0, 1.0, -1.0, -1.0, -1.0, -1.0]}
-# A dead strike shares the arm's momentum with the plunger, seesaw and ball, and the drives win some back over
-# the stroke; the go line sits at this share of the carried rise. To calibrate on the GPU.
-GO_FRACTION = .80
-GO_BELL_RISE = GO_FRACTION * carried_rise(STRIKE['speed'])
+# Canonical open-finger strike-v4 at 856114c reached ball-centre z=.983681 m.
+# A .960 m goal leaves 15.7 mm of launch margin above physical bell contact
+# (goal + BELL_TOL), while requiring a 102.4 mm rise above the level cup.
+GO_BELL_RISE = .960 - ball_rest(0.)[2]
 NO_GO_BELL_RISE = rise(BOUND_SPEED * SPEED_MARGIN)

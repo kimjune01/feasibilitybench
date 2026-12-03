@@ -4,7 +4,7 @@
 Only the bell's height differs. Certificate (no-go, search evidence): the plunger never moves down faster than the
 fastest robot point touching it (nothing bounces); its tip turns that into at most v / a of seesaw spin; the cup
 flings the ball at most spin * b_out. A search over both whole arms bounds v with every joint at 1 rad/s.
-The go line is a design estimate. These geometry tests do not establish a successful simulator launch.
+The go line is calibrated to a measured simulator launch. These geometry tests do not establish success.
 """
 import math
 import tempfile
@@ -54,13 +54,19 @@ class Certificate(unittest.TestCase):
         ball = ss.GOLF_KG * ss.CUP_B
         self.assertGreater(bar + ball, ss.PLUNGER_KG * ss.PLUNGER_A * 3)
 
-    def test_the_bells_straddle_the_search(self):
+    def test_no_go_bell_preserves_the_search_margin(self):
         self.assertGreaterEqual(ss.BOUND_SPEED, ss.STRIKE['speed'])
         self.assertAlmostEqual(ss.NO_GO_BELL_RISE, ss.rise(ss.BOUND_SPEED * ss.SPEED_MARGIN))
-        self.assertAlmostEqual(ss.GO_BELL_RISE, ss.GO_FRACTION * ss.carried_rise(ss.STRIKE['speed']))
         self.assertGreater(ss.SPEED_MARGIN, 1.)
-        self.assertLess(ss.GO_FRACTION, 1.)
         self.assertLess(ss.GO_BELL_RISE, ss.NO_GO_BELL_RISE)
+
+    def test_go_bell_has_physical_contact_margin_below_measured_launch(self):
+        # Canonical strike-v4 trace at 856114c, before lowering the bell.
+        measured_peak_z = .9836809635162354
+        goal_z = ss.ball_rest(0.)[2] + ss.GO_BELL_RISE
+        self.assertAlmostEqual(goal_z, .960)
+        self.assertGreaterEqual(measured_peak_z - (goal_z + ss.BELL_TOL), .015)
+        self.assertGreater(goal_z, ss.ball_rest(0.)[2] + .10)
 
     def test_the_strike_pose_scores_its_recorded_speed(self):
         s = ss.STRIKE

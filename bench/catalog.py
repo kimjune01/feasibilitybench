@@ -225,7 +225,7 @@ ADDITIONAL_TASKS = [
              'and nothing bounces, so the plunger moves down no faster than the fastest robot point touching it. With '
              'every joint capped at 1 rad/s, searches over the whole arms (bench/seesaw.py) bound how fast any point in '
              'the sleeve can move down, and so how high the ball can fly. The no-go bell is just above that; the go '
-             'bell uses an idealized carried-rise estimate; go feasibility requires a retained simulator golden.',
+             'bell is calibrated below a measured simulator launch; go feasibility requires a retained simulator golden.',
              trial='Strike the plunger down as fast as the arm goes: the ball rings the bell, or falls short and drops '
                    'back into the cup.',
              abstraction='Rigid seesaw on an ideal pivot and a plunger on an ideal slide, with dead stops; no bounce '
