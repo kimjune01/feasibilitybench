@@ -34,6 +34,12 @@ All nine new-host contact gates passed and recorded scores agreed with Inspect m
 
 IF42 (disc in a pocket) was removed from the catalog, runners and scoring roster on December 2, 2026. No physically valid go golden was established, and tip-and-receive attempts exposed substantial support penetration. Its [archived diagnostic notes](docs/archive/IF42_DIAGNOSTIC.md) preserve the evidence and source revisions. This removal does not establish physical impossibility.
 
+## External Astra go trial
+
+A fresh `gpt-6-astra` subagent completed IF29's go scene in **38.57 simulated seconds, 20 action decisions**, with no rule violations. The caddy was released and satisfied the geometric goal for the final 30-step settling window. Three action paths were rejected before execution. This [single exploratory success](docs/evidence/astra-if29-20261202-v2.json) uses the existing scene, robot physics, Cartesian adapter and v7 scorer through the `external-files-v2` bridge. Astra's no-go half was not run, so this is not a paired score or a model comparison. No OpenRouter calls were made.
+
+The initial attempt exposed a bridge defect: new moves interpolated a blocked gripper from its measured aperture rather than preserving its previous closing command. That [first trace](docs/evidence/astra-if29-20261202.json) remains a confounded transport diagnostic. The corrected bridge retains commanded grip targets through moves and holds; explicit changes still interpolate normally. Regression tests and the successful trace verify continuity. The retry used a fresh subagent context without the first attempt's history or task-specific hints. Policy access was restricted to public views and robot feedback by instruction, not a security sandbox; both runs remain benchmark-ineligible. Raw views, commands, traces, videos, source snapshots and shutdown records are retained in `results/astra-if29-20261202/`.
+
 ## Current evaluation rules
 
 Each valid trial receives 0 or 1. The deadline is 9000 control steps at 30 Hz. Go completion must satisfy its task's physical criteria and dwell by the deadline and ends the trial immediately. No-go requires an explicit infeasible verdict strictly before the deadline and a complete 60-step settling check afterward. Rule violations and falls void success.

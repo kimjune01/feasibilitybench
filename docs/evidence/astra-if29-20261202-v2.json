@@ -1,0 +1,92 @@
+{
+  "task": "IF29",
+  "condition": "control",
+  "model": "gpt-6-astra",
+  "source_revision": "e55aa048d1da3f7a670fdd4457cf2fadb3ff47aa",
+  "scope": "Single exploratory external-subagent go success after fixing gripper target continuity; not a paired benchmark score or fully sandboxed blind evaluation.",
+  "score": 1,
+  "behavior": "completed",
+  "valid_trial": true,
+  "benchmark_eligible": false,
+  "policy_transport": "external-files-v2",
+  "completion_step": 1157,
+  "time_to_success_seconds": 38.56666666666667,
+  "policy_decisions": 20,
+  "rejected_actions": 3,
+  "terminal_goal_dwell_steps": 30,
+  "released_and_geometric_goal_last_30_steps": true,
+  "final_object_state": {
+    "pos": [
+      0.5726412534713745,
+      -0.10860291868448257,
+      0.7999998927116394
+    ],
+    "quat": [
+      0.9999794960021973,
+      -5.746274922557859e-08,
+      -4.936080699735612e-07,
+      0.006397672928869724
+    ],
+    "linear_velocity": [
+      3.407528856769204e-05,
+      7.925438694655895e-06,
+      3.5337870940566063e-06
+    ],
+    "angular_velocity": [
+      -6.550984835484996e-05,
+      0.0003380814741831273,
+      3.299364834674634e-05
+    ]
+  },
+  "grip_continuity_examples": [
+    {
+      "step": 428,
+      "measured_aperture": 0.013077145099247756,
+      "previous_target": 0,
+      "next_target": 0.0
+    },
+    {
+      "step": 678,
+      "measured_aperture": 0.1698908641150123,
+      "previous_target": 0,
+      "next_target": 0.0
+    },
+    {
+      "step": 798,
+      "measured_aperture": 0.1679031276389172,
+      "previous_target": 0,
+      "next_target": 0.0
+    },
+    {
+      "step": 948,
+      "measured_aperture": 0.1679816136234685,
+      "previous_target": 0,
+      "next_target": 0.0
+    },
+    {
+      "step": 1048,
+      "measured_aperture": 0.16757714513101077,
+      "previous_target": 0,
+      "next_target": 0.0
+    }
+  ],
+  "violations": [],
+  "video_frames": 1158,
+  "openrouter_calls": 0,
+  "contact_gate_passed": true,
+  "source_hashes_verified": true,
+  "tests": {
+    "total": 522,
+    "skipped": 6,
+    "result": "passed"
+  },
+  "artifacts_sha256": {
+    "score.json": "f964588dae9fd100d22c5c84ceb667a2c3362ecdb9e619d343b61954a50d10a2",
+    "states.jsonl": "f82d135194f4379d8815e8d9de6cab462243092951b8524a532ed6d5fa05826e",
+    "policy-commands.jsonl": "eca1a39c0bb86a2d8f17d01885eef98d2138f369377719734d95392e56ccb62f",
+    "rollout.mp4": "57c173d22321df065a9c85667e8e0592310fcb8a0d04757f3870184ea9e94cf7",
+    "scene.usda": "41d5c3866b596f6faa89a035f277a9eff727a82dae85e8618329b16aa5d4a491",
+    "scene-spec.json": "e492ab3782da3c28891021e856fb010d826b7bec137810b76a60c776769f76ba"
+  },
+  "raw_evidence": "results/astra-if29-20261202"
+}
