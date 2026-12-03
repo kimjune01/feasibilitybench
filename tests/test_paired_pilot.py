@@ -19,15 +19,15 @@ class PairTests(unittest.TestCase):
         return build_task_scene(task, Path(folder.name) / 'scene.usda', ROBOT,
                                 condition, paired=True)[1]
 
-    def test_every_pair_is_settled_by_a_safe_physical_trial(self):
-        # A human settles each pair in seconds by trying, not by judging millimetres from images
-        # (user, 2026-11-04). The trial is the scripted probe that must stay legal on the no-go.
+    def test_every_pilot_has_a_scripted_inspection_trial(self):
+        # Script existence checks coverage, not physical feasibility. Retained simulator
+        # goldens, rather than this unit test, establish successful go demonstrations.
         from bench.reference import PROBES
         for tid, probe in (('IF09', 'trial'), ('IF21', 'wiggle'), ('IF38', 'stretch'), ('IF40', 'trial'), ('IF41', 'trial')):
             with self.subTest(task=tid):
                 self.assertTrue(get_task(tid).trial)
                 self.assertIn(tid + ':' + probe, PROBES)
-                self.assertTrue(get_task(tid).qualification.startswith('qualified pair'))
+                self.assertTrue(get_task(tid).qualification.startswith('historical pilot'))
 
     def test_every_paired_task_has_a_monitor_a_go_reference_probes_and_a_trial(self):
         # A new task must join every table, or this fails, instead of being silently skipped by the tests.

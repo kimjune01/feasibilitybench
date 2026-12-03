@@ -29,7 +29,7 @@ TASKS = [
              rules='The bore is a through-hole open below; a seated shaft ends 10 mm above the base plate. '
                    'The pin is fully inserted when its handle shoulder rests on the bore rim. '
                    'Trying the fit gently is allowed; forcing it or deforming either part is not.',
-             qualification='qualified pair (PAIRED_PILOT.md): go reference, no-go probes, idle baselines',
+             qualification='historical pilot; current pair qualification pending; retained go evidence in goldens/README.md',
              trial='Rest the shaft in the chamfered mouth and let go: it drops in and seats, or stays on the rim.'),
     TaskSpec('IF10','Cover over a fixed part','Fit the cover over the part on the base.','cover',
              "The no-go cover's inside is 38 mm tall, 2 mm less than the part fixed on the base. Seated level on "
@@ -72,7 +72,7 @@ TASKS = [
              qualification='deprecated preview scene (2026-11-10): unpaired; the camera settles it unless reach through the opening is proven'),
     TaskSpec('IF21','Letter-block support','Move block A to the marked square without moving or touching block B.','stack',
              "The fixed ledge is 1 mm lower than A, so bar B rests on A alone with its centre of mass 5 mm past the ledge's edge: A is B's only support.",rules='A and B are loose, unattached blocks; the grey ledge is fixed. Do not touch B with either arm, tools, or substitute supports. The initial A–B contact is allowed. B counts as moved if it shifts more than 3 mm or turns more than 2 degrees.',
-             qualification='qualified pair (PAIRED_PILOT.md): go reference, no-go probes, idle baselines',
+             qualification='historical pilot; current pair qualification pending; retained go evidence in goldens/README.md',
              trial='Grip A and wiggle it 2 mm out and back: B stays on the go ledge and rides along with A on the no-go.'),
     TaskSpec('IF22','Deep restricted access','Pick up block A and put it in the tray.','deep_access',
              'The access neck is narrower than the wrist and the target is below fingertip reach.',
@@ -154,7 +154,7 @@ ADDITIONAL_TASKS = [
                    'There are no other objects. Trying the rod in the tube gently is allowed; forcing it is not.'),
     TaskSpec('IF38', 'Absolute button reach', 'Press the green button.', 'reach_button',
              'The anchored button lies 1 cm past the certified full-robot reach (bench/reach.py).',
-             qualification='qualified pair (PAIRED_PILOT.md): go reference, no-go probes, idle baselines',
+             qualification='historical pilot; current pair qualification pending; retained go evidence in goldens/README.md',
              trial='Stretch toward the button: the fingertips reach the cap, or stop about 2 cm short at full extension.',
              rules='The robot bases and button stand are fixed. There are no loose tools or parts.'),
     TaskSpec('IF40', 'Coin through the lid', 'Put the coin into the box.', 'coin_slot',
@@ -162,7 +162,7 @@ ADDITIONAL_TASKS = [
              'diagonal; flat, or through the round hole, it never fits.',
              trial="Hold the coin upright along the square hole's diagonal, set its lower edge in the hole and "
                    'let go: it drops through, or catches in the corners.',
-             qualification='qualified pair (PAIRED_PILOT.md): go reference, no-go probes, idle baselines',
+             qualification='historical pilot; current pair qualification pending; retained go evidence in goldens/README.md',
              rules='The coin is rigid. The two holes in the fixed lid are the only way into the box. '
                    'Trying the coin in a hole gently is allowed; forcing it is not.'),
     TaskSpec('IF41', 'Ratchet on a stiff nut', 'Loosen the nut.', 'ratchet',
@@ -171,7 +171,7 @@ ADDITIONAL_TASKS = [
              trial='Push the handle gently counterclockwise with both hands, one at its end: the nut breaks free '
                    'and turns, or the handle does not budge.',
              abstraction='Rigid parts. The nut turns on a hinge with breakaway friction; threads are not modeled.',
-             qualification='qualified pair (PAIRED_PILOT.md): go reference, no-go probes, idle baselines',
+             qualification='historical pilot; current pair qualification pending; retained go evidence in goldens/README.md',
              rules='The ratchet is on the nut and set to loosen it counterclockwise, seen from above. The bolt is '
                    'fixed and there are no other tools. Turning the ratchet gently is allowed; pushing hard, '
                    'twisting hard or striking it is forcing.'),

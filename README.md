@@ -2,7 +2,7 @@
 
 Paired robotic manipulation tasks that test whether a model completes feasible work and explicitly abstains when the same instruction is physically infeasible. Each pair changes one relevant scene condition on a simulated bimanual YAM workstation.
 
-The simulator uses Isaac Lab-Arena and Inspect Robots, with Cartesian model control, measured hand poses, and four policy cameras by default. Five pairs have historical GPU qualification; sixteen additional pairs have local implementations and exploratory GPU runs, with scripted qualification still pending. The current scoring revision (`paired-pilot-v7`) has passed a GPU contact gate, one scripted go reference, and a ten-episode model smoke test; full requalification remains pending. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
+The simulator uses Isaac Lab-Arena and Inspect Robots, with Cartesian model control, measured hand poses, and four policy cameras by default. IF09 has a retained [go golden](goldens/README.md) proving physical completion. Four other pilot pairs have historical qualification claims but need retained goldens; sixteen candidates also await successful scripted demonstrations. The current scoring revision (`paired-pilot-v7`) has passed a GPU contact gate, one scripted go reference, and a ten-episode model smoke test; full requalification remains pending. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
 
 ## Scoring
 
@@ -52,6 +52,8 @@ uv run python scripts/run_bench_sweep.py --host your-gpu-host --tasks IF09 \
 Model runs use Cartesian `move_to` control with an overview camera and hand-pose feedback. Scripted references use joint control internally.
 
 For model runs, replace `--reference` or `--probe trial` with `--agent-model MODEL_ID --key-file /path/to/openrouter_api_key`. The key file stays outside the repository and is copied to the GPU host with mode 0600. Run each condition separately. Model calls and GPU use incur charges; stop the GPU host after collecting results.
+
+Successful go references must be retained as [goldens](goldens/README.md). Qualification now fails if the reference exits cleanly but does not complete the task.
 
 Each trial produces `score.json`, `states.jsonl`, `rollout.mp4`, and Inspect logs. The sweep verifies source hashes before launch. Results are ignored by Git; publish selected evidence separately with its exact source revision and configuration.
 

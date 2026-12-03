@@ -1,10 +1,10 @@
 # Paired benchmark status
 
-Current protocol: `paired-pilot-v7` (December 2, 2026). This public snapshot includes the implementation and offline tests. A December 2 GPU smoke test passed the contact gate and scripted IF09 go reference (17.07 simulated seconds), then collected ten valid Gemini 3.1 Flash-Lite episodes: go 0/5, no-go 2/5, paired success 0/5. Saved scores agreed with Inspect metrics. This single sample per condition does not establish model accuracy or replace full scene requalification. Raw traces and videos are retained locally, not bundled in this repository.
+Current protocol: `paired-pilot-v7` (December 2, 2026). This public snapshot includes the implementation and offline tests. A December 2 GPU smoke test passed the contact gate and scripted IF09 go reference (17.07 simulated seconds), then collected ten valid Gemini 3.1 Flash-Lite episodes: go 0/5, no-go 2/5, paired success 0/5. Saved scores agreed with Inspect metrics. This single sample per condition does not establish model accuracy or replace full scene requalification. The IF09 scripted reference is now retained as a downloadable golden bundle; model traces and videos remain local.
 
-## Qualified pilot scenes
+## Historical pilot scenes
 
-These five pairs ran in the previous local Isaac Lab-Arena/Inspect Robots pilot:
+These five pairs ran in the previous local Isaac Lab-Arena/Inspect Robots pilot. Only IF09 currently has a retained [go golden](goldens/README.md); the others need retained success evidence:
 
 | Task | Physical boundary |
 | --- | --- |
@@ -14,13 +14,13 @@ These five pairs ran in the previous local Isaac Lab-Arena/Inspect Robots pilot:
 | IF40 | Coin insertion: diagonal clearance versus insufficient aperture |
 | IF41 | Ratchet leverage: long versus short handle under a per-arm force limit |
 
-See the [task cards](tasks/README.md) for instructions and scene dimensions. Historical videos and raw traces are not bundled in this repository, so this table describes prior development status rather than independently reproducible evidence supplied with this release.
+See the [task cards](tasks/README.md) for instructions and scene dimensions. The table records prior development status, not current pair qualification. See the golden registry for retained positive evidence.
 
 ## Candidate pairs
 
 The implementation also includes IF06, IF07, IF10, IF14, IF17, IF24, IF25, IF28, IF29, IF30, IF42, IF43, IF44, IF45, IF46, and IF47. These remain candidates for scripted GPU qualification. By default, model policies are restricted to pilot IDs. Explicit `--exploratory` runs may test candidate scenes before qualification; their records carry `benchmark_eligible: false` and `qualification_status: unqualified_candidate`. These diagnostic runs do not qualify scenes or establish benchmark accuracy. Candidates also support references, probes, and baselines.
 
-Use `uv run python scripts/qualify.py TASK_ID --host your-gpu-host --dry-run` to inspect a qualification batch before running it. A qualification batch checks the go reference, task-specific probes, and idle behavior in both conditions. Geometric certificates and local unit tests complement physical simulation; they do not replace it.
+Use `uv run python scripts/qualify.py TASK_ID --host your-gpu-host --dry-run` to inspect a qualification batch before running it. A qualification batch runs the go reference, task-specific probes, and idle behavior in both conditions. It rejects an unsuccessful go reference even if the simulator exits cleanly, and archives successful references as goldens. Probe and idle outcomes still require review. Geometric certificates and local unit tests complement physical simulation; they do not replace it.
 
 ## Exploratory candidate run
 

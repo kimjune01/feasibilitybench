@@ -127,3 +127,19 @@ Model runs automatically use the `overview-cartesian-v1` interface in both the s
 IK prechecks each interpolated path before execution and reports unreachable paths or joint-rate/branch discontinuities to the agent. It does not plan collision-free paths or infer task feasibility; local IK failure is not an impossibility certificate. Physical limits, contact checks and scoring still apply. Scripted references, probes and idle baselines use joint control internally. The pair scorer rejects mixed control/observation revisions.
 
 The GPU diagnostic `scripts/diag_cartesian.py` uses known calibration coordinates, not an LLM. It successfully approached, grasped and lifted the IF09 pin by 9.8 cm. An initial attempt with the wrong wrist yaw was rejected; the corrected orientation is the one used by the working reference. This validates a control path, not success on all tasks or improved model accuracy. Record the interface revision when comparing new model results against earlier runs.
+
+
+## Retain goldens before calling tasks known-good
+
+Use `scripts/qualify.py TASK --host HOST` for references, probes and baselines. Its go reference must physically complete: a zero exit code alone no longer passes qualification. Successful references produce a checked archive and checksum manifest under the task batch's `goldens/` directory. Retain failed attempts and review no-go probes separately.
+
+To preserve an existing successful run without paying for a rerun:
+
+```sh
+uv run python scripts/goldens.py pack --batch results/go-NEW --task IF09 \
+  --output results/goldens-NEW
+```
+
+The packager checks the go score, deadline, rule compliance, completion dwell, physical placement, action/state agreement, video presence and local/remote source hashes. It bundles the exact source used, scene, score, trace, actions and video. Historical runs require `--revision COMMIT`; optionally include `--runtime-freeze PATH`. Publish the archive as a release asset and retain its checksum manifest under `goldens/`.
+
+[Golden status](../goldens/README.md): IF09 has a retained 17.07 s success. The other pilot tasks and all candidates still need retained go evidence. Goldens establish physical feasibility at their captured revision; they are separate from model scores and no-go qualification.

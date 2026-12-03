@@ -8,7 +8,8 @@ from pathlib import Path
 import subprocess
 import tarfile
 
-from bench.monitor import HORIZON, PAIRS
+from bench.goals import geometric_goal
+from bench.monitor import HORIZON, PAIRS, PLACEMENT_DWELL
 from bench.protocol import validate_action
 
 
@@ -71,8 +72,11 @@ def validate_golden_run(batch, task):
         validate_action({'type': 'joint_targets', 'targets': row.get('targets'), 'steps': 1}, [])
         require(isinstance(row.get('geometric_goal'), bool)
                 and row['geometric_goal'] == row.get('goal_parts', {}).get('goal'), 'Inconsistent physical goal trace')
+        if PAIRS[task][2] == 'placement' and row['geometric_goal']:
+            require(geometric_goal(scene['goal'], row['objects']), 'Object poses contradict the physical goal')
         dwell = dwell + 1 if row['geometric_goal'] else 0
-    require(dwell > 0 and dwell == score.get('terminal_goal_dwell_steps'), 'Trace does not support completion dwell')
+    needed = 1 if PAIRS[task][2] in ('button', 'touch') else PLACEMENT_DWELL
+    require(dwell >= needed and dwell == score.get('terminal_goal_dwell_steps'), 'Trace does not support completion dwell')
     actions = sorted((run / 'inspect/actions').glob('*/*.jsonl'))
     require(len(actions) == 1, 'Need one Inspect action trace')
     recorded = [json.loads(line) for line in actions[0].read_text().splitlines()]

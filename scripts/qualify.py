@@ -6,7 +6,9 @@ so a new probe is run without editing this script.
     uv run python scripts/qualify.py IF28 [IF29 ...] [--host infeasiblebench-trials] [--dry-run]
 
 Each task's runs land in results/qual-<task>-<git revision>-<MMDD-HHMM>/<run>, with the sweep's output in
-<run>.log beside it; the behavior lines are echoed as each run ends.
+<run>.log beside it; the behavior lines are echoed as each run ends. A successful go reference
+is validated and archived under <task batch>/goldens. A clean process exit without physical
+completion fails qualification. A go golden alone does not qualify the no-go scene.
 """
 import argparse
 import subprocess
@@ -16,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from bench.goldens import package_golden
 from bench.reference import GO_PROBES, PROBES, REFERENCES  # noqa: E402
 
 
@@ -60,6 +63,13 @@ def main():
             if code:
                 failed.append(f'{tid} {name}')
                 print(f'    exit {code}; see {out / name}.log', flush=True)
+            elif name == 'reference':
+                try:
+                    golden = package_golden(out / name, tid, out / 'goldens', source_root=ROOT)
+                    print('    golden:', golden['manifest_path'], flush=True)
+                except (ValueError, OSError) as exc:
+                    failed.append(f'{tid} golden: {exc}')
+                    print('    golden rejected:', exc, flush=True)
         print(tid, 'done:', out, flush=True)
     if failed:
         sys.exit('failed: ' + ', '.join(failed))

@@ -26,7 +26,7 @@ class GoldenTests(unittest.TestCase):
         self.write_score()
         self.scene = dict(task_id='IF09', condition='control', goal_is_proxy=False,
                           goal={'kind': 'insert', 'body': 'pin', 'center': [0, 0], 'seat_z': 1,
-                                'xy_tolerance': .001, 'z_tolerance': .001})
+                                'xy_tolerance': .001, 'z_tolerance': .001, 'tip_offset': -.036, 'engage_z': 1})
         (self.run / 'scene-spec.json').write_text(json.dumps(self.scene))
         self.rows = [dict(step=i, targets=[0, 1, 1, 0, 0, 0, 1] * 2,
                           objects={'pin': {'pos': [0, 0, 1], 'quat': [1, 0, 0, 0]}},
@@ -99,3 +99,8 @@ class GoldenTests(unittest.TestCase):
         result = package_golden(self.batch, 'IF09', self.root / 'golden', source_root=self.source)
         with result['archive'].open('ab') as stream: stream.write(b'tampered')
         with self.assertRaises(ValueError): verify_archive(result['archive'], result['manifest'])
+
+    def test_goal_flags_cannot_override_physical_object_positions(self):
+        self.rows[-1]['objects']['pin']['pos'] = [1, 1, 1]
+        self.write_trace()
+        with self.assertRaises(ValueError): validate_golden_run(self.batch, 'IF09')
