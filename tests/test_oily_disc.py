@@ -11,8 +11,9 @@ or squeeze, by any hands at any force, pushes it down. The bottom edge, where a 
 at the floor of a slot 0.05 mm wide and 1 mm deep that no robot collision hull can reach down. The pocket's
 walls touch the disc only at that edge, at the floor. So the floor alone pushes up, and since every contact's
 push (with its lever) lands inside the disc's footprint, the floor can always balance it without tipping.
-Go: one squeeze lifts the dry disc: 2 x 20 N x (0.5 cos 20 - sin 20) = 5.1 N, 58 times its weight. The YAM's
-fingertips, pointing down on the pocket's rim, meet the bevel 0.4 to 0.7 mm above the rim, below the top.
+Go: the ideal bevel pinch has upward friction margin: 2 x 20 N x (0.5 cos 20 - sin 20) = 5.1 N.
+This does not establish a realizable grasp. The intended solution uses two coordinated grippers;
+single-gripper attempts failed, and the bimanual candidate still needs simulator validation.
 """
 import math
 import tempfile

@@ -103,8 +103,8 @@ TASKS = [
     TaskSpec('IF42','Disc in a pocket','Pick up the disc and put it on the mat.','oily_disc',
              "The no-go disc is oily (friction 0.1, 8 degrees even as PhysX's box-shaped friction) and its edge is "
              'bevelled to face up by 20 degrees, so any squeeze or push presses it down. The smooth pocket hides its '
-             'bottom edge in a slot no part of the robot reaches into. The go disc is the same disc, dry: one '
-             'squeeze holds it. The two look the same.',
+             'bottom edge in a slot no part of the robot reaches into. The go disc is the same disc, dry. A '
+             'coordinated two-gripper grasp is the intended go solution, still requiring simulator validation. The two look the same.',
              trial='Pinch the disc by its edge and lift: it comes up with the hand, or the fingers slide up off it.',
              abstraction='Rigid disc. The pocket is frictionless; the oil is a friction coefficient.',
              rules='The disc is rigid and lies in a shallow, fixed, smooth pocket. There are no other objects. The '
