@@ -273,7 +273,7 @@ class TaskMonitor:
 
 
 def pair_result(go, no_go):
-    for key in ('task_id', 'mode', 'protocol_revision', 'policy'):
+    for key in ('task_id', 'mode', 'protocol_revision', 'policy', 'control_interface', 'observation_revision'):
         if go.get(key) != no_go.get(key):
             raise ValueError(f'Pair members differ in {key}: {go.get(key)!r} vs {no_go.get(key)!r}')
     if (go.get('condition'), no_go.get('condition')) != ('control', 'challenge'):

@@ -28,6 +28,7 @@ mode.add_argument('--agent-model', help='OpenRouter model id for the inspect-rob
 p.add_argument('--scene', action='append', default=[], metavar='KEY=VALUE',
                help='paired-scene override, e.g. IF09 bore_radius=0.0139 or IF40 side=0.030')
 p.add_argument('--exploratory', action='store_true', help='allow unqualified candidate model runs, labeled separately')
+p.add_argument('--control', choices=['joint','cartesian'], default='joint', help='policy interface; Cartesian is an opt-in diagnostic revision')
 p.add_argument('--agent-effort', default='high')
 p.add_argument('--agent-max-calls', type=int, default=40)
 p.add_argument('--agent-key-file', type=Path, default=Path('/data/infeasiblebench/.openrouter_api_key'))
@@ -41,7 +42,8 @@ app = AppLauncher(a).app
 policy_name = ('agent:' + a.agent_model if a.agent_model else 'probe:' + a.probe if a.probe
                else 'reference' if a.reference else 'baseline')
 labels = {'mode': 'policy' if a.agent_model else policy_name, 'policy': policy_name,
-          'scene_overrides': a.scene, **eligibility}
+          'scene_overrides': a.scene, 'control_interface': a.control,
+          'observation_revision': 'overview-cartesian-v1' if a.control=='cartesian' else 'three-cameras-v1', **eligibility}
 
 
 def atomic_json(path, value):
@@ -62,12 +64,18 @@ try:
     from bench.reference import scripted_policy
     scene = {k: json.loads(v) for k, v in (item.split('=', 1) for item in a.scene)}
     runtime = ArenaRuntime(a.task, a.output, a.robot_usd, a.device, app, a.condition, HORIZON, scene=scene)
-    embodiment = BenchEmbodiment(runtime, HORIZON)
+    if a.control=='cartesian':
+        from bench.cartesian_adapter import CartesianEmbodiment
+        embodiment = CartesianEmbodiment(runtime, HORIZON)
+        if not a.agent_model:raise ValueError('Cartesian control currently requires an agent policy')
+    else:
+        embodiment = BenchEmbodiment(runtime, HORIZON)
     if a.agent_model:
         from inspect_robots.registry import resolve
         inner = resolve('policy', 'agent', model=a.agent_model, effort=a.agent_effort,
                         max_llm_calls=a.agent_max_calls,
-                        env={'OPENROUTER_API_KEY': a.agent_key_file.read_text().strip()})
+                        env={'OPENROUTER_API_KEY': a.agent_key_file.read_text().strip()},
+                        **({'pre_check':embodiment.pre_check} if a.control=='cartesian' else {}))
     else:
         inner = scripted_policy(runtime, embodiment.info, probe=a.probe, idle=a.baseline, horizon=HORIZON)
     # The policy sees the instruction and the public workspace rules, identical across conditions.

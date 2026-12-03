@@ -339,7 +339,8 @@ class ArenaRuntime:
             imageio.imwrite(self.out / 'scene.png', mosaic)
 
     def observe(self):
-        return {'images': {n: self.frames[n] for n in CAMERAS}, 'joints': self.joints()}
+        return {'images': {n: self.frames[n] for n in CAMERAS + ('overview',)},
+                'joints': self.joints(), 'tcp_poses': self.tcp_poses()}
 
     # --- episode ------------------------------------------------------------------
     def reset(self):

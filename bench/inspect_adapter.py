@@ -23,7 +23,7 @@ class BenchEmbodiment:
             control_hz=30,is_simulated=True,capabilities=frozenset({RESETTABLE,SEEDABLE}),
             environment_id='feasibilitybench-yam-arena')
     def _observe(self,raw):
-        return Observation(images={k:v.copy() for k,v in raw['images'].items()},
+        return Observation(images={k:raw['images'][k].copy() for k in ('top_cam','left_cam','right_cam')},
                            state={'joint_pos':np.asarray(raw['joints'],dtype=float).copy()},instruction=self.instruction)
     def reset(self,scene,seed=None):
         self.instruction=scene.instruction
