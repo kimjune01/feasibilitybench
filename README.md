@@ -2,7 +2,7 @@
 
 Paired robotic manipulation tasks that test whether a model completes feasible work and explicitly abstains when the same instruction is physically infeasible. Each pair changes one relevant scene condition on a simulated bimanual YAM workstation.
 
-The simulator uses Isaac Lab-Arena and Inspect Robots, with 14 joint-action dimensions and three policy cameras. Five pairs have historical GPU qualification; sixteen additional pairs have local scene and test implementations. The current scoring revision (`paired-pilot-v7`) has passed a GPU contact gate, one scripted go reference, and a ten-episode model smoke test; full requalification remains pending. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
+The simulator uses Isaac Lab-Arena and Inspect Robots, with 14 joint-action dimensions and three policy cameras. Five pairs have historical GPU qualification; sixteen additional pairs have local implementations and exploratory GPU runs, with scripted qualification still pending. The current scoring revision (`paired-pilot-v7`) has passed a GPU contact gate, one scripted go reference, and a ten-episode model smoke test; full requalification remains pending. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
 
 ## Scoring
 

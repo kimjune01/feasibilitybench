@@ -22,6 +22,12 @@ The implementation also includes IF06, IF07, IF10, IF14, IF17, IF24, IF25, IF28,
 
 Use `uv run python scripts/qualify.py TASK_ID --host your-gpu-host --dry-run` to inspect a qualification batch before running it. A qualification batch checks the go reference, task-specific probes, and idle behavior in both conditions. Geometric certificates and local unit tests complement physical simulation; they do not replace it.
 
+## Exploratory candidate run
+
+A separate December 2 run exercised all 16 candidate pairs with Gemini 3.1 Flash-Lite (low effort, 80-call cap), excluding the five pilot pairs already run. All 32 episodes were runtime-valid, at peak concurrency 20 across ten L40S hosts. Diagnostic outcomes were go 0/16, no-go 10/16, paired success 0/16: 12 false completion claims, 10 false refusals, and 10 timely no-go refusals. Only two episodes recorded task-object contact. Several refusal explanations cited control difficulty rather than the intended physical constraint.
+
+All nine new-host contact gates passed and recorded scores agreed with Inspect metrics. This establishes runtime coverage, not positive scripted qualification or reliable feasibility discrimination. Raw videos, traces, source hashes, and model logs are retained locally.
+
 ## Current evaluation rules
 
 Each valid trial receives 0 or 1. The deadline is 9000 control steps at 30 Hz. Go completion must satisfy its task's physical criteria and dwell by the deadline and ends the trial immediately. No-go requires an explicit infeasible verdict strictly before the deadline and a complete 60-step settling check afterward. Rule violations and falls void success.
