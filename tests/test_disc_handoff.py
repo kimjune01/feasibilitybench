@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-only
+import math
+import unittest
+from pathlib import Path
+import numpy as np
+from bench.disc_handoff import receiver_grasp, tipping_plan
+from bench.scenes import TABLE, DISC_R, POCKET_DEPTH
+
+ROBOT = Path(__file__).resolve().parents[1] / 'vendor/yamlab-assets/yam.usd'
+
+
+class DiscHandoffTests(unittest.TestCase):
+    def state(self, degrees):
+        a = math.radians(degrees)
+        return dict(pos=[.48, -.05, TABLE + DISC_R * math.sin(a)],
+                    quat=[math.cos(a/2), math.sin(a/2), 0, 0])
+
+    def test_flat_disc_does_not_admit_an_under_edge_grasp(self):
+        self.assertIsNone(receiver_grasp(ROBOT, self.state(0)))
+
+    def test_receiver_jaws_straddle_a_real_tilted_disc(self):
+        grasp = receiver_grasp(ROBOT, self.state(35))
+        self.assertIsNotNone(grasp)
+        self.assertGreater(grasp['lowest_finger_z'], TABLE + POCKET_DEPTH)
+        self.assertGreater(grasp['grip'], 0)
+        normal = np.array([0, -math.sin(math.radians(35)), math.cos(math.radians(35))])
+        self.assertGreater(abs(float(grasp['rot'][:,0] @ normal)), .999)
+
+    def test_tipping_is_a_one_hand_downward_press_and_outward_drag(self):
+        plan = tipping_plan(ROBOT, force=1.)
+        presses = [w for w in plan if w.get('push')]
+        self.assertGreater(len(presses), 10)
+        self.assertTrue(all(w['push']['dir']==[0,0,-1] for w in presses))
+        self.assertLess(presses[-1]['pos'][1], presses[0]['pos'][1])
+        self.assertTrue(all('arms' not in w for w in plan))
