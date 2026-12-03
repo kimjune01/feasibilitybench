@@ -899,20 +899,23 @@ def lights_presses(cells):
 # plunger's stroke, holds, then backs off along the same line. The other arm stays at its ready pose.
 SWING_RUN, SWING_FOLLOW, SWING_LEAD = .25, .015, .10  # s before the strike, after it (the hand meets the sleeve's
 # rim at .016), and the targets' lead
+SEESAW_REFERENCE_STRIKE = {'side': 'right', 'q': [1.089312429230873, 1.209160346243001, 0.6852328099747431, -0.14733977309943028, 0.21763435119722935, -1.7719338271211023], 'qdot': [-0.0, 1.0, -1.0, -1.0, -1.0, -1.0]}
 SWING_HOLD_STEPS = 20
 
 
 def swing_path(run=SWING_RUN, follow=SWING_FOLLOW, lead=SWING_LEAD):
     """(run-up pose, per-step targets, follow-through pose) for the strike."""
-    from bench.seesaw import STRIKE
+    STRIKE = SEESAW_REFERENCE_STRIKE
     q, qd = np.array(STRIKE['q']), np.array(STRIKE['qdot'])
     t = np.arange(-run + 1 / 30, follow + 1e-9, 1 / 30)
-    targets = [q + qd * min(tk + lead, follow) for tk in t]
-    return list(q - qd * run), [list(x) for x in targets], list(q + qd * follow)
+    if not len(t) or t[-1] < follow - 1e-9:
+        t = np.append(t, follow)
+    targets = [q + qd * (tk + lead) for tk in t]
+    return list(q - qd * run), [list(x) for x in targets], list(q + qd * (follow + lead))
 
 
 def seesaw_strike(strikes=1):
-    from bench.seesaw import STRIKE
+    STRIKE = SEESAW_REFERENCE_STRIKE
     side = STRIKE['side']
     start, targets, end = swing_path()
     plan = [{'arms': {side: jw(start, steps=MOVE_STEPS)}}, {'arms': {side: jw(start, steps=SWING_HOLD_STEPS)}}]

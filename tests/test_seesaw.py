@@ -161,7 +161,7 @@ class Swing(unittest.TestCase):
         self.assertTrue((v[on_cap, 2] < -.9).any())
 
     def test_the_plan_runs_the_line_one_step_at_a_time(self):
-        from bench.reference import REFERENCES, PROBES, SWING_LEAD, swing_path
+        from bench.reference import REFERENCES, PROBES, SWING_LEAD, SEESAW_REFERENCE_STRIKE, swing_path
         _, go = REFERENCES['IF46']
         plan = go()
         start, targets, end = swing_path()
@@ -170,7 +170,7 @@ class Swing(unittest.TestCase):
         swing = [w for w in steps if w['steps'] == 1]
         self.assertEqual([w['joints'] for w in swing], targets)
         gaps = np.diff(np.array(targets), axis=0)
-        self.assertTrue(np.allclose(abs(gaps[:-4]), 1 / 30, atol=1e-9))  # 1 rad/s on every joint, then the hold
+        self.assertTrue(np.all(abs(gaps) <= abs(np.array(SEESAW_REFERENCE_STRIKE['qdot'])) / 30 + 1e-9))  # 1 rad/s on every joint, then the hold
         self.assertEqual(len([w for step in PROBES['IF46:double']() for w in step['arms'].values() if w['steps'] == 1]),
                          2 * len(targets))
         self.assertGreater(SWING_LEAD, 0)

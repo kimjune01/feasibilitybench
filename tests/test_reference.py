@@ -479,3 +479,21 @@ class UnprovenReferenceRecovery(unittest.TestCase):
         poses = np.array([w['pos'] for w in plan if w['frame'] == 'tcp'])
         self.assertLessEqual(np.linalg.norm(np.diff(poses, axis=0), axis=1).max(), .002 + 1e-9)
         self.assertTrue(np.all(np.diff(poses[:, 0]) <= .001))
+
+class SeesawImpactRecovery(unittest.TestCase):
+    def test_reference_clears_sleeve_edges_up_to_impact(self):
+        from bench.reference import SEESAW_REFERENCE_STRIKE, SWING_RUN
+        from bench.span import arm_points
+        from bench.seesaw import blocked
+        s = SEESAW_REFERENCE_STRIKE
+        for t in np.linspace(-SWING_RUN, 0., 16):
+            points = arm_points(ROBOT, np.array(s['q']) + t * np.array(s['qdot']), s['side'], step=.002)
+            self.assertEqual(sum(blocked(p) for name, p in points.items() if name != 'arm'), 0., t)
+
+    def test_strike_keeps_drive_lead_through_impact(self):
+        from bench.reference import SEESAW_REFERENCE_STRIKE, swing_path, SWING_LEAD, SWING_FOLLOW
+        s = SEESAW_REFERENCE_STRIKE
+        _, targets, end = swing_path()
+        q, qd = np.array(s['q']), np.array(s['qdot'])
+        moving = abs(qd) > 0
+        self.assertTrue(np.all((np.array(targets[-1]) - q)[moving] / qd[moving] >= SWING_LEAD))
