@@ -502,10 +502,10 @@ class SeesawImpactRecovery(unittest.TestCase):
 class CarriedBodyTracking(unittest.TestCase):
     def test_moving_the_hand_without_the_object_does_not_accept_a_body_waypoint(self):
         from bench.reference import wp, CORRECTIONS
-        runtime = FakeRuntime(export_model(ROBOT), 'IF42', sag=0, held='disc')
+        runtime = FakeRuntime(export_model(ROBOT), 'IF09', sag=0, held='pin')
         from bench.kinematics import solve_ik, top_down
         runtime.joints[7:13] = solve_ik(runtime.robot_model, [.48, -.05, .80], top_down(np.pi / 2), runtime.joints[7:13], side='right')['joints']
-        fixed = {'disc': {'pos': runtime.tcp().tolist()}}
+        fixed = {'pin': {'pos': runtime.tcp().tolist()}}
         runtime.body_states = lambda: fixed
         controller = ReferenceController(runtime)
         controller.plan = [wp((runtime.tcp() + [0, 0, .01]).tolist(), .1, 'body')]
@@ -515,3 +515,17 @@ class CarriedBodyTracking(unittest.TestCase):
                 if command['type'] == 'stop':
                     self.fail('accepted an object lift while the object never moved')
                 runtime.joints = command['targets']
+
+class DiscGraspRecovery(unittest.TestCase):
+    def test_failed_initial_disc_lift_reopens_before_retrying_a_different_grasp(self):
+        from bench.reference import wp, DISC_SEAT, TABLE, CORRECTIONS
+        runtime = FakeRuntime(export_model(ROBOT), 'IF42', sag=0, held='disc')
+        controller = ReferenceController(runtime)
+        controller.pending = {'right': (np.array([.48, -.05, .78]), np.array([.48, -.05, .78]),
+                                          wp([*DISC_SEAT, TABLE + .01], .1, 'body'))}
+        runtime.body_states = lambda: {'disc': {'pos': [*DISC_SEAT, TABLE]}}
+        controller.corrections = CORRECTIONS
+        command = controller.act(runtime.joints)
+        self.assertEqual(controller.disc_attempt, 1)
+        self.assertEqual(command['targets'][13], 1)
+        self.assertEqual(controller.index, 1)

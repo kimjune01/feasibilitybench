@@ -740,16 +740,31 @@ def disc_pinch(grip=0):
               for g in np.linspace(DISC_OPEN, grip, math.ceil((DISC_OPEN - grip) / .025) + 1)[1:]]]
 
 
-def disc_go():
+DISC_GRASPS = [(90, 0, 0.), (45, 0, 0.), (0, 0, 0.), (135, 0, 0.),
+               (90, 5, 0.), (90, -5, 0.), (90, 0, .012), (90, 0, -.012)]
+
+
+def disc_go(attempt=0):
     x, y = DISC_SEAT
     mat = [*DISC_MAT_CENTER, TABLE + DISC_MAT_SIZE[2] + .001]
-    return [*disc_pinch(DISC_GRIP),
-            *[wp([x, y, float(z)], DISC_GRIP, 'body', steps=6, tol=.0005)
+    yaw, tilt, along = DISC_GRASPS[attempt]
+    grip = DISC_GRIP if attempt == 0 else 0.
+    pinch = disc_pinch(grip)
+    for w in pinch:
+        w['pos'][0] += along
+    plan = [*pinch,
+            *[wp([x, y, float(z)], grip, 'body', steps=6, tol=.0005)
               for z in np.linspace(TABLE, DISC_LIFT, math.ceil((DISC_LIFT - TABLE) / .00025) + 1)[1:]],
-            *[wp([float(xx), y, DISC_LIFT], DISC_GRIP, 'body', steps=6)
+            *[wp([float(xx), y, DISC_LIFT], grip, 'body', steps=6)
               for xx in np.linspace(x, DISC_MAT_CENTER[0], math.ceil(abs(DISC_MAT_CENTER[0] - x) / .002) + 1)[1:]],
-            wp(mat, DISC_GRIP, 'body'), wp(mat, DISC_OPEN, 'body', contact=True),
+            wp(mat, grip, 'body'), wp(mat, DISC_OPEN, 'body', contact=True),
             wp([0, 0, .87], DISC_OPEN, 'up', contact=True)]
+
+    from scipy.spatial.transform import Rotation
+    rot = Rotation.from_euler('y', tilt, degrees=True).as_matrix() @ top_down(math.radians(yaw))
+    for w in plan:
+        w['rot'] = rot
+    return plan
 
 
 def disc_trial():
@@ -1096,6 +1111,7 @@ class ReferenceController:
         if runtime.meta['condition'] != expected:
             raise ValueError('Probes run on no-go scenes; reference completion plans on go scenes')
         self.runtime = runtime; self.index = 0; self.pending = None; self.corrections = 0
+        self.disc_attempt = 0; self.probe = probe
         self.offset = {'left': np.zeros(3), 'right': np.zeros(3)}; self.final_errors = []; self.body = None
         self.held = {}  # side -> last commanded arm joints and grip; an arm never commanded holds where it is
         self.lead, self.applied = {}, {}  # per arm: the push lead regulated toward its force, and the one in play
@@ -1178,6 +1194,16 @@ class ReferenceController:
                 self.corrections += 1
                 tol = any(w['tol'] for _, _, w in self.pending.values())
                 if self.corrections > (2 * CORRECTIONS if tol else CORRECTIONS):
+                    if (self.runtime.task.id == 'IF42' and not self.probe
+                            and self.disc_attempt + 1 < len(DISC_GRASPS)
+                            and all(w['frame'] == 'body' and np.allclose(w['pos'][:2], DISC_SEAT)
+                                    and w['pos'][2] <= DISC_LIFT for _, _, w in self.pending.values())):
+                        self.disc_attempt += 1
+                        self.plan = [jw(joints[7:13], grip=1, steps=30),
+                                     wp([0, 0, .87], 1, 'up', contact=True), *disc_go(self.disc_attempt)]
+                        self.index = 0; self.pending = None; self.corrections = 0
+                        self.offset = {'left': np.zeros(3), 'right': np.zeros(3)}
+                        return self.act(joints)
                     worst = max(np.linalg.norm(errors[side]) for side in late)
                     raise RuntimeError(f'Reference waypoint blocked or not tracked; TCP error {worst:.4f} m')
                 for side in late:
