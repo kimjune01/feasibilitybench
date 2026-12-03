@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from bench.catalog import TASKS,ADDITIONAL_TASKS
-from bench.protocol import prepare_output
+from bench.protocol import prepare_output,resolve_control
 from bench.relay import collect_evidence,process_alive,run_ssh
 from bench.parallel import HostSlots,parallel_results,trial_items
 
@@ -28,7 +28,7 @@ p.add_argument('--condition',default='challenge',choices=['challenge','control',
 mode=p.add_mutually_exclusive_group(required=True)
 mode.add_argument('--reference',action='store_true');mode.add_argument('--baseline',action='store_true')
 mode.add_argument('--probe');mode.add_argument('--agent-model')
-p.add_argument('--control',choices=['joint','cartesian'],default='joint')
+p.add_argument('--control',choices=['joint','cartesian'],default=None,help='default: Cartesian for model policies, joint for scripted controllers')
 p.add_argument('--exploratory',action='store_true',help='label unqualified candidate model runs explicitly')
 p.add_argument('--scene',action='append',default=[],metavar='KEY=VALUE');p.add_argument('--agent-effort',default='high');p.add_argument('--agent-max-calls',type=int,default=40)
 p.add_argument('--key-file',type=Path,default=Path(__file__).resolve().parents[2]/'.secrets/openrouter_api_key')
@@ -37,6 +37,10 @@ p.add_argument('--transfer-timeout',type=float,default=600.,help='wall-clock sec
 p.add_argument('--jobs',type=int,default=1,choices=range(1,65),help='total concurrent trials across all hosts')
 p.add_argument('--jobs-per-host',type=int,default=2,help='maximum concurrent trials per host')
 a=p.parse_args()
+try:
+    a.control=resolve_control(a.control,model=bool(a.agent_model))
+except ValueError as exc:
+    p.error(str(exc))
 slots=HostSlots(a.host,per_host=a.jobs_per_host)
 if a.jobs>slots.capacity:p.error('--jobs exceeds available host slots; add hosts or explicitly raise --jobs-per-host')
 out=prepare_output(a.output.resolve())

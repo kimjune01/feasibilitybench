@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 import traceback
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.protocol import policy_instruction, prepare_output
+from bench.protocol import policy_instruction, prepare_output, resolve_control
 from bench.exploration import trial_labels
 
 p = argparse.ArgumentParser(description=__doc__)
@@ -28,13 +28,17 @@ mode.add_argument('--agent-model', help='OpenRouter model id for the inspect-rob
 p.add_argument('--scene', action='append', default=[], metavar='KEY=VALUE',
                help='paired-scene override, e.g. IF09 bore_radius=0.0139 or IF40 side=0.030')
 p.add_argument('--exploratory', action='store_true', help='allow unqualified candidate model runs, labeled separately')
-p.add_argument('--control', choices=['joint','cartesian'], default='joint', help='policy interface; Cartesian is an opt-in diagnostic revision')
+p.add_argument('--control', choices=['joint','cartesian'], default=None, help='default: Cartesian for model policies, joint for scripted controllers')
 p.add_argument('--agent-effort', default='high')
 p.add_argument('--agent-max-calls', type=int, default=40)
 p.add_argument('--agent-key-file', type=Path, default=Path('/data/infeasiblebench/.openrouter_api_key'))
 from isaaclab.app import AppLauncher
 AppLauncher.add_app_launcher_args(p)
 a = p.parse_args()
+try:
+    a.control=resolve_control(a.control,model=bool(a.agent_model))
+except ValueError as exc:
+    p.error(str(exc))
 eligibility = trial_labels(a.task, model=bool(a.agent_model), exploratory=a.exploratory)
 prepare_output(a.output)
 a.enable_cameras = True
@@ -67,7 +71,6 @@ try:
     if a.control=='cartesian':
         from bench.cartesian_adapter import CartesianEmbodiment
         embodiment = CartesianEmbodiment(runtime, HORIZON)
-        if not a.agent_model:raise ValueError('Cartesian control currently requires an agent policy')
     else:
         embodiment = BenchEmbodiment(runtime, HORIZON)
     if a.agent_model:
