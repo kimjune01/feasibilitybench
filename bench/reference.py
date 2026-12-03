@@ -729,7 +729,7 @@ DISC_GRASP_Z = TABLE + POCKET_DEPTH + FINGERTIP - .0015
 DISC_HOVER = .04
 DISC_LIFT = TABLE + POCKET_DEPTH + .010               # the disc's bottom while carried
 DISC_FORCE_N, DISC_PUSHES = 30., 30
-DISC_GRIP = .10  # a gentle partial closure; avoid driving the thin disc through its seat
+DISC_GRIP = 0.  # close gradually; physical force rules still apply
 
 
 def disc_pinch(grip=0):
@@ -740,7 +740,7 @@ def disc_pinch(grip=0):
               for g in np.linspace(DISC_OPEN, grip, math.ceil((DISC_OPEN - grip) / .025) + 1)[1:]]]
 
 
-DISC_GRASPS = [(90, 0, 0.), (45, 0, 0.), (180, 0, 0.), (135, 0, 0.),
+DISC_GRASPS = [(180, 0, 0.), (135, 0, 0.),
                (90, 5, 0.), (90, -5, 0.), (90, 0, .012), (90, 0, -.012)]
 
 
