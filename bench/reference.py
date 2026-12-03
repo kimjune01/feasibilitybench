@@ -342,6 +342,25 @@ def rod_put_back(length, path):
                    wp([x, sy, ROD_HOVER_Z], 1)]
 
 
+def rod_finish_slide(inserted):
+    """Let the bore support the level rod, then slide it with the closed fingertips.
+
+    Turning the wrist 90 degrees keeps its camera beside the wall. The original
+    grasp cannot finish: its camera crosses the wall as the hand moves left.
+    """
+    yaw = top_down(0.)
+    start = .575
+    end = start - (TUBE_DEPTH - .001 - inserted)
+    z = TUBE_Z - (TUBE_BORE - ROD_DIAMETER) / 2 + ROD_DIAMETER / 2 + .0028 - .0015
+    return [wp([0, 0, TUBE_Z], 1, 'up', contact=True),
+            wp([0, 0, .90], 1, 'up', contact=True),
+            wp([start, TUBE_Y, .90], 0, rot=yaw),
+            wp([start, TUBE_Y, z], 0, contact=True, rot=yaw),
+            *[wp([float(x), TUBE_Y, z], 0, contact=True, rot=yaw, steps=6)
+              for x in np.linspace(start, end, math.ceil((start - end) / .001) + 1)[1:]],
+            wp([0, 0, .90], 1, 'up', contact=True)]
+
+
 def rod_insert(length, force=None):
     """The go reference on a rod that fits; on one that does not, the same motion to the jam, an optional
     hard push along the rod into the tube, then back out and put down."""
@@ -358,9 +377,7 @@ def rod_insert(length, force=None):
     plan = rod_pick(length) + [rod_wp(length, pose, steps=6) for pose in path]
     if jam is None:
         _, l_in, _ = path[-1]
-        plan += [rod_wp(length, (0., d, 0.)) for d in np.linspace(l_in, TUBE_DEPTH - .001, math.ceil((TUBE_DEPTH - .001 - l_in) / .001) + 1)[1:]]
-        return plan + [wp([0, 0, rod_tcp(length, (0., TUBE_DEPTH - .001, 0.))[2]], 1, 'up', contact=True),
-                       wp([0, 0, ROD_HOVER_Z], 1, 'up', contact=True)]
+        return plan + rod_finish_slide(l_in)
     plan += [rod_wp(length, jam, contact=True), rod_wp(length, jam, contact=True)]
     if force:
         into = (-rod_axis(jam[0])).tolist()

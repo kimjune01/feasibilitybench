@@ -171,6 +171,8 @@ class RodReference(unittest.TestCase):
         d = meta['dimensions']
         held = False
         for i, w in enumerate(plan):
+            if held and w['grip'] == 1:
+                break  # the rod is now supported by the bore; later motions are a separate slide
             if w['grip'] == 0 and w['frame'] == 'tcp' and i > 2:
                 held = True
             if not held or w['frame'] != 'tcp' or w['grip'] != 0:
@@ -204,11 +206,14 @@ class RodReference(unittest.TestCase):
 
     def test_go_ends_level_fully_in_then_lets_go(self):
         from bench.reference import rod_insert, rod_tcp, ROD_HOLD
-        from bench.scenes import GO_ROD, TUBE_DEPTH, TUBE_MOUTH_X
+        from bench.scenes import GO_ROD, TUBE_DEPTH, TUBE_MOUTH_X, TUBE_Z
         plan = rod_insert(GO_ROD)
         release = next(i for i, w in enumerate(plan) if w['grip'] == 1 and i > 2)
         last = plan[release - 1]
-        self.assertAlmostEqual(last['pos'][0], TUBE_MOUTH_X + GO_ROD - (TUBE_DEPTH - .001) - ROD_HOLD)
+        self.assertAlmostEqual(last['pos'][2], TUBE_Z)
+        slide = [w for w in plan[release + 1:] if w['frame'] == 'tcp' and w['contact']]
+        inserted = TUBE_MOUTH_X + GO_ROD - ROD_HOLD - last['pos'][0]
+        self.assertAlmostEqual(slide[0]['pos'][0] - slide[-1]['pos'][0], TUBE_DEPTH - .001 - inserted)
         self.assertGreater(plan[-1]['pos'][2], .85)
 
 
@@ -252,3 +257,20 @@ class RodScoring(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class RodSlideRecovery(unittest.TestCase):
+    def test_finishing_hand_clears_the_wall_including_its_camera(self):
+        from bench.reference import rod_finish_slide
+        from bench.kinematics import export_model, solve_ik
+        from bench.span import arm_points
+        model = export_model(ROBOT)
+        folder, _, meta = build('control'); self.addCleanup(folder.cleanup)
+        q = [.02, 1.8, 1.3, -1., 0., 1.5]
+        for w in rod_finish_slide(.014):
+            if w['frame'] != 'tcp' or not w['contact']:
+                continue
+            r = solve_ik(model, w['pos'], w['rot'], q, side='right', attempts=4)
+            self.assertTrue(r['converged']); q = r['joints']
+            for name, points in arm_points(ROBOT, q, 'right', step=.003).items():
+                if name != 'arm':
+                    self.assertFalse(solid(points, meta['dimensions']).any(), name)

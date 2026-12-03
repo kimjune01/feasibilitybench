@@ -476,7 +476,8 @@ class UnprovenReferenceRecovery(unittest.TestCase):
     def test_rod_does_not_back_out_or_jump_during_the_tight_insertion(self):
         from bench.reference import rod_insert, rod_pick, GO_ROD
         plan = rod_insert(GO_ROD)[len(rod_pick(GO_ROD)):]
-        poses = np.array([w['pos'] for w in plan if w['frame'] == 'tcp'])
+        release = next(i for i, w in enumerate(plan) if w['grip'] == 1)
+        poses = np.array([w['pos'] for w in plan[:release] if w['frame'] == 'tcp'])
         self.assertLessEqual(np.linalg.norm(np.diff(poses, axis=0), axis=1).max(), .002 + 1e-9)
         self.assertTrue(np.all(np.diff(poses[:, 0]) <= .001))
 
