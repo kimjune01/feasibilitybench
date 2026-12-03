@@ -9,6 +9,7 @@
   "time_to_success_seconds": 17.066666666666666,
   "archive": "IF09.tar.gz",
   "files": {
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
     "batch.json": "68996dbe75f1b2e210b8bd0ac5d6d4f0398b789e179213e04b0c467b5687d5a4",
     "evidence/inspect/actions/20261202_215150_8bec8989/episode-e0.jsonl": "6c4b2ad83e149ada17a17670bc4840729214c211d54cb5b7ee1dbc7401b1dda5",
     "evidence/rollout.mp4": "6529f6616938773381a7dd464d30fc8ce1dbec7ed2bd1c858e42f63c6b896f24",
@@ -45,5 +46,5 @@
     "source/screw_scene.py": "573b0889eefbeb097bee633e67dfabbbbc3f4516ac9f5f4e9fcb22e4e105bbaa",
     "source/scripts/run_bench_trial.py": "13d714ef2715aab8e508f351e6524766affa5fa0ae74b5c804f1c40b0f80ecaf"
   },
-  "archive_sha256": "2629d896a99c6158c24011defa540f159ef3fab1a6c88df5db518050c5b39108"
+  "archive_sha256": "00bae00af31ff8f14b2530fd77ffb2aee407322375ba82d004ee7e0fc256cb24"
 }

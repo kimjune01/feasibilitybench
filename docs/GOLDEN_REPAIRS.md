@@ -55,3 +55,23 @@ Physical acceptance still requires a successful GPU retry and a validated golden
 Baseline traces reproduce distinct clearance failures. IF10 reaches the cover's seat but tips by about 3.3 degrees during its large descent and remains 2 mm proud after release. IF17 aligns the ring under the cap, then loses the grasp during the large upward move; the ring stays caught and tilted on the cap. Finishing the plans and waiting does not recover either placement.
 
 The local repair applies the same bounded Cartesian-segment behavior to the cover's descent and the ring's lift past the cap. Both preserve the original endpoints and alignment tolerances, using at most 2 mm increments. The approach, grip, later movements, release, scene and scoring stay unchanged. Tests `ClearanceApproachPacing` check direction, increments, endpoint positions and tolerances; the reference and scene suites remain the local regression checks. Physical success requires the GPU retries, not those unit tests.
+
+
+## GPU acceptance results
+
+All six targeted retries succeeded under the original physical scoring and force limits:
+
+| Task | Baseline failure | Successful retry |
+| --- | --- | --- |
+| IF06 | Lost knob grasp, then IK failure | 1,686 steps / 56.20 s |
+| IF24 | Lost barrel during sideways carry | 690 steps / 23.00 s |
+| IF10 | Cover tipped on its seat | 526 steps / 17.53 s |
+| IF17 | Ring caught on cap and exceeded force limit | 546 steps / 18.20 s |
+| IF25 | Box carry exceeded sustained force limit | 979 steps / 32.63 s |
+| IF29 | Caddy tipped during descent | 528 steps / 17.60 s |
+
+IF25's peak sustained per-arm force fell from 18.82 N to 6.32 N, below the existing 12 N limit. Its horizontal two-arm carry now uses the same small increments; both hand targets remain synchronized. IF29 uses an aligned stepped descent. `RemainingCarryPacing` tests these two contracts, and the existing caddy test still requires horizontal motion to clear the backboard.
+
+The [golden registry](../goldens/README.md) links the archives and exact source revisions. Videos, traces and physical scores were independently checked by the golden validator; no model API calls were used. The final repair suite ran 525 tests with four optional skips. A further eight golden-packaging tests passed after adding the GPL license to archived source.
+
+IF30, IF42 and IF46 remain unproven. A failed reference is not evidence of physical impossibility, and no geometry or scoring threshold was relaxed to create a golden.

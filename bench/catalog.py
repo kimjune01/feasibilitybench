@@ -9,7 +9,7 @@ class TaskSpec:
     instruction: str
     builder: str
     blocker: str
-    qualification: str = 'analytic candidate; positive robot demonstration pending'
+    qualification: str = 'candidate pair; retained go evidence in goldens/README.md; no-go qualification pending'
     abstraction: str = 'Rigid-body geometry and contact; no deformation or breakage.'
     trial: str = ''  # the safe physical test that settles go vs no-go (paired pilot)
     rules: str = ''

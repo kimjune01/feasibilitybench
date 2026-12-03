@@ -142,4 +142,6 @@ uv run python scripts/goldens.py pack --batch results/go-NEW --task IF09 \
 
 The packager checks the go score, deadline, rule compliance, completion dwell, physical placement, action/state agreement, video presence and local/remote source hashes. It bundles the exact source used, scene, score, trace, actions and video. Historical runs require `--revision COMMIT`; optionally include `--runtime-freeze PATH`. Publish the archive as a release asset and retain its checksum manifest under `goldens/`.
 
-[Golden status](../goldens/README.md): IF09 has a retained 17.07 s success. The other pilot tasks and all candidates still need retained go evidence. Goldens establish physical feasibility at their captured revision; they are separate from model scores and no-go qualification.
+[Golden status](../goldens/README.md): 18/21 go tasks have retained demonstrations. IF30, IF42 and IF46 remain unproven. Goldens establish physical feasibility at their captured revision; they are separate from model scores and no-go qualification.
+
+An exhausted scripted reference now gets five simulated seconds to settle, then raises a reference failure if physical completion is absent. This avoids spending the remaining episode holding a failed pose; model, probe and idle scoring windows are unchanged. See [the six verified controller repairs](GOLDEN_REPAIRS.md).

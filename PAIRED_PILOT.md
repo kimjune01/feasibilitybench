@@ -4,7 +4,7 @@ Current protocol: `paired-pilot-v7` (December 2, 2026). This public snapshot inc
 
 ## Historical pilot scenes
 
-These five pairs ran in the previous local Isaac Lab-Arena/Inspect Robots pilot. Only IF09 currently has a retained [go golden](goldens/README.md); the others need retained success evidence:
+These five pairs ran in the previous local Isaac Lab-Arena/Inspect Robots pilot. All five now have retained [go goldens](goldens/README.md). Thirteen candidate go tasks also have goldens; IF30, IF42 and IF46 remain unproven:
 
 | Task | Physical boundary |
 | --- | --- |
@@ -18,7 +18,7 @@ See the [task cards](tasks/README.md) for instructions and scene dimensions. The
 
 ## Candidate pairs
 
-The implementation also includes IF06, IF07, IF10, IF14, IF17, IF24, IF25, IF28, IF29, IF30, IF42, IF43, IF44, IF45, IF46, and IF47. These remain candidates for scripted GPU qualification. By default, model policies are restricted to pilot IDs. Explicit `--exploratory` runs may test candidate scenes before qualification; their records carry `benchmark_eligible: false` and `qualification_status: unqualified_candidate`. These diagnostic runs do not qualify scenes or establish benchmark accuracy. Candidates also support references, probes, and baselines.
+The implementation also includes IF06, IF07, IF10, IF14, IF17, IF24, IF25, IF28, IF29, IF30, IF42, IF43, IF44, IF45, IF46, and IF47. Thirteen now have successful scripted go goldens. IF30, IF42 and IF46 remain unproven. All sixteen remain candidates for full pair qualification, including their no-go scenes. By default, model policies are restricted to pilot IDs. Explicit `--exploratory` runs may test candidate scenes before qualification; their records carry `benchmark_eligible: false` and `qualification_status: unqualified_candidate`. These diagnostic runs do not qualify scenes or establish benchmark accuracy. Candidates also support references, probes, and baselines.
 
 Use `uv run python scripts/qualify.py TASK_ID --host your-gpu-host --dry-run` to inspect a qualification batch before running it. A qualification batch runs the go reference, task-specific probes, and idle behavior in both conditions. It rejects an unsuccessful go reference even if the simulator exits cleanly, and archives successful references as goldens. Probe and idle outcomes still require review. Geometric certificates and local unit tests complement physical simulation; they do not replace it.
 
@@ -38,7 +38,7 @@ Physical rules include protected-object preservation, per-task sustained-force l
 
 ## Remaining validation
 
-- Complete references, probes, and idle baselines for every pilot pair on v7; only the contact gate and IF09 go reference were rerun in this smoke test.
+- Complete no-go probes and idle baselines for every pair on v7. Go references now have goldens for all five pilots and thirteen candidates.
 - Repeat paired model runs with more seeds and stronger motor-control baselines.
 - Retain source hashes, configuration, score, trace, video, and Inspect logs for each run.
 - Qualify candidate geometry and robustness before adding candidates to model evaluation.
