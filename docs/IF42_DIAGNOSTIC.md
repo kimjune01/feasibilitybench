@@ -59,3 +59,31 @@ The [bimanual comparison](evidence/if42-bimanual-20261202.json) pins each source
 ```
 
 Copy this diagnostic script in addition to the standard benchmark sync. `--roll` selects an optional corner rotation. The candidate generator lives in `bench/disc_bimanual.py`; it has not been promoted to a successful reference.
+
+## Follow-up: tip with one hand, receive underneath with the other
+
+Seven additional diagnostics tested a right-hand edge press and outward drag, followed by an open left gripper approaching the opposite raised edge. **None secured the disc or completed the task.** The dry scene, materials, collision offsets, drive limits and scorer were unchanged. These candidates are in `bench/disc_handoff.py`, separate from the canonical reference.
+
+| Candidate | Result | Highest receiving edge above table | Maximum lowest-vertex penetration below table |
+| --- | --- | ---: | ---: |
+| Edge press, 4 N | Gap too brief for the original receiver | 4.314 mm | 1.826 mm |
+| Edge press, 8 N | No receiving pose admitted | 2.663 mm | 1.525 mm |
+| Receiver staged first, 4 N | Tipper approach blocked | Approximately 0 mm | 0.004 mm |
+| Receiver staged first, 3 N | Tipper approach blocked | Approximately 0 mm | 0.004 mm |
+| Tipper closed at home, 4 N | Receiver contacted the edge but missed the grasp | 6.953 mm | 4.106 mm |
+| Shallower receiver, gradual closure, 4 N | Missed the grasp | 3.774 mm | 6.859 mm |
+| Shallower receiver, gradual closure, 3 N | Missed the grasp | 3.590 mm | 6.733 mm |
+
+The approach blockage exposed a controller error: commanding closure while approaching allowed the initially open tipping jaws to catch the staged receiver. Closing at home fixed that approach. The corrected trial reached the handoff and registered both grippers contacting in the same physics-history sample on 11 control steps. It never registered both receiving fingers contacting simultaneously. A shallower receiving orientation and slower closure also failed. None of the staged handoff candidates lifted the lowest disc vertex above the pocket rim. The two initial tipping-only trials briefly crossed rim height numerically, by at most 3.6 micrometres, without a receiving grasp or carry. No empty-hand carry was attempted.
+
+**The apparent tipping progress is compromised by support penetration.** At the best receiving-edge frame (step 682 of `closed-force4`), one edge was 6.953 mm above the table while the lowest vertex was 2.633 mm below it. The shallower trials penetrated by up to 6.859 mm, exceeding the disc's 2.5 mm thickness. This is evidence of an unphysical contact response under these commands, not proof of a valid tip or of task impossibility. It does not identify the specific solver/collision cause. The next prerequisite is a controlled support-contact check under load, including loaded penetration, before tuning the handoff further or accepting an IF42 golden. The existing task monitor reported no rule violations despite this penetration; it is not a contact-fidelity validator.
+
+The [handoff evidence](evidence/if42-handoff-20261202.json) pins four simulator source revisions and hashes each trial's scene, traces, summary and video. Remote sources were verified against those commits and the local robot asset. All seven videos have exactly one initial frame plus one frame per control step. Raw evidence, source archives, runtime inventory, screenshots and shutdown records are in `results/if42-handoff-20261202/`. The final suite passed 554 tests with six optional skips. No model calls were made.
+
+```sh
+/data/env_isaaclab/bin/python scripts/diag_disc_handoff.py --headless \
+  --robot-usd vendor/yamlab-assets/yam.usd --force 4 --edge-inset 0 \
+  --output /data/results/IF42-handoff-NEW
+```
+
+Copy `scripts/diag_disc_handoff.py` explicitly alongside the standard sync. The current default stages a receiver, closes the tipper at home, chooses a feasible receiving angle close to the measured disc angle, then closes gradually. Its clearance gate uses sampled collision geometry; it does not certify the swept path or prevent support penetration. Diagnose using `hand-contacts.jsonl` and `states.jsonl`, rather than treating a raised edge or contact alone as success.

@@ -81,6 +81,7 @@ Verify **STOPPED**, not merely a successful stop request. Closing SSH does not s
 - **Stop returns an internal-server error during BUILDING:** retry after the build reaches READY. Escalate to Brev support if it remains unresponsive; do not assume billing stopped.
 - **Source-hash mismatch:** sync again before running. Never bypass the check.
 - **Missing dependency or contact-check failure:** fix the runtime before model evaluation; keep the failed diagnostic evidence.
+- **IF42 tip-and-receive development:** use the [diagnostic notes](IF42_DIAGNOSTIC.md#follow-up-tip-with-one-hand-receive-underneath-with-the-other). Check the lowest disc vertex against the tabletop under load: some tipping candidates penetrate the support by several millimetres despite no monitor rule violation. A raised edge is not sufficient evidence for a golden.
 - **API error or exhausted credit:** stop the batch, preserve logs, and check the provider account. Never put credentials in logs, issue reports, or commits.
 - **Dream instead of an API model:** Dream needs separate credentials and a compatible policy adapter. It is not supplied by Brev credits; verify its abstention behavior before comparing no-go scores.
 
