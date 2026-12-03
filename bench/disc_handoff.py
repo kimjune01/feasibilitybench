@@ -99,6 +99,14 @@ def receiver_standby(robot_usd):
     raise ValueError('Receiving standby would intersect the flat disc')
 
 
+def staging_plan(robot_usd, right_home):
+    standby = receiver_standby(robot_usd)
+    close = wp(right_home[:3], 0., rot=quaternion_matrix(right_home[3:]), steps=60)
+    return [close, *[{'arms': {'left': wp(standby['pos'] + offset, standby['grip'],
+                     rot=standby['rot'], steps=90)}}
+                     for offset in (np.array([0,.05,.05]), np.array([0,.015,.015]), np.zeros(3))]]
+
+
 def receiving_plan(grasp, staged=False):
     pos, rot, grip = grasp['pos'], grasp['rot'], grasp['grip']
     outward = -rot[:, 2]

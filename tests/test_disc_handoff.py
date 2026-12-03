@@ -10,6 +10,14 @@ ROBOT = Path(__file__).resolve().parents[1] / 'vendor/yamlab-assets/yam.usd'
 
 
 class DiscHandoffTests(unittest.TestCase):
+    def test_tipper_closes_at_home_before_either_hand_approaches(self):
+        from bench.disc_handoff import staging_plan
+        home = [.54, -.15, 1., 1., 0., 0., 0.]
+        plan = staging_plan(ROBOT, home)
+        self.assertEqual(plan[0]['grip'], 0.)
+        np.testing.assert_allclose(plan[0]['pos'], home[:3])
+        self.assertTrue(all('left' in w['arms'] for w in plan[1:]))
+
     def state(self, degrees):
         a = math.radians(degrees)
         return dict(pos=[.48, -.05, TABLE + DISC_R * math.sin(a)],

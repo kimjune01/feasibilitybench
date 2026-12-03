@@ -21,7 +21,7 @@ rt = None
 try:
     import numpy as np
     import bench.arena_runtime as ar
-    from bench.disc_handoff import tipping_plan, receiver_grasp, receiving_plan, receiver_standby
+    from bench.disc_handoff import tipping_plan, receiver_grasp, receiving_plan, staging_plan
     from bench.reference import ReferenceController, wp
     from bench.kinematics import quaternion_matrix
     from bench.pinch_diagnostic import lowest_point_z
@@ -63,9 +63,7 @@ try:
                 left(wp([0,0,.88],1.,'up',rot=rot,steps=90,contact=True)),
                 left(wp([0,0,.88],1.,'up',rot=rot,steps=60,contact=True))]
     phase = 'stage_receiver'; ready_steps = 0; grasp = None
-    standby = receiver_standby(a.robot_usd)
-    stage_plan = [{'arms':{'left':wp(standby['pos']+offset,standby['grip'],rot=standby['rot'],steps=90)}}
-                  for offset in (np.array([0,.05,.05]),np.array([0,.015,.015]),np.zeros(3))]
+    stage_plan = staging_plan(a.robot_usd, rt.tcp_poses()[1])
     ref = controller(stage_plan)
     summary = dict(mode='diagnostic',benchmark_eligible=False,force=a.force,edge_inset=a.edge_inset,
                    drag=a.drag,max_tilt_deg=0.,max_raised_edge_z=TABLE,max_lowest_point_z=-1.,
