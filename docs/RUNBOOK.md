@@ -12,7 +12,7 @@ BENCH_ORG=your-org
 BENCH_HOST=your-host
 BENCH_KEY=/absolute/path/to/openrouter_api_key
 BENCH_RUN=$(date -u +%Y%m%d-%H%M%S)
-BENCH_MODEL=google/gemini-3.8-flash
+BENCH_MODEL=google/gemini-3.1-flash-lite
 
 "$BREV" org ls
 "$BREV" ls --org "$BENCH_ORG"
@@ -52,7 +52,7 @@ First launch on a new host may compile shaders for several minutes. Watch the ru
 for condition in control challenge; do
   uv run python scripts/run_bench_sweep.py --host "$BENCH_HOST" \
     --tasks IF09,IF21,IF38,IF40,IF41 --condition "$condition" \
-    --agent-model "$BENCH_MODEL" --agent-effort medium --agent-max-calls 80 --jobs 2 \
+    --agent-model "$BENCH_MODEL" --agent-effort low --agent-max-calls 80 --jobs 2 \
     --key-file "$BENCH_KEY" --timeout 1800 \
     --output "results/$BENCH_RUN-$condition" || break
 done
@@ -60,7 +60,7 @@ done
 
 The sweep defaults to one worker; `--jobs 2` permits two independent trials on the host. Both conditions above run sequentially, each with two workers, so the total stays at two. On an error it stops admitting new trials and waits for active trials before exiting; collected evidence remains on disk. Do not stop the host until the command returns. More workers on one GPU may increase contention; compare throughput before increasing concurrency.
 
-The model above is the next comparison candidate, not a validated robot-control baseline. Keep the same model, source revision, effort, and call budget for both conditions. The 80-call cap is a smoke-test cost bound; budget exhaustion is **not** abstention. Five minutes means simulation time; `--timeout` is a separate wall-clock guard. If a model claims completion before the physical goal is met, the current harness holds its final pose through the remaining window; this can dominate wall-clock runtime. Inspect `valid_trial` before using a score. Match pair members with `bench.monitor.pair_result`.
+The examples use the cheap Flash-Lite model for exploration. Model runs automatically use Cartesian control and four camera views. Keep the same model, source revision, effort, and call budget for both conditions. The 80-call cap is a smoke-test cost bound; budget exhaustion is **not** abstention. Five minutes means simulation time; `--timeout` is a separate wall-clock guard. If a model claims completion before the physical goal is met, the current harness holds its final pose through the remaining window; this can dominate wall-clock runtime. Inspect `valid_trial` before using a score. Match pair members with `bench.monitor.pair_result`.
 
 ## 4. Collect, inspect, stop
 
@@ -106,7 +106,7 @@ uv run python scripts/run_bench_sweep.py \
   --host gpu-1 --host gpu-2 --host gpu-3 --host gpu-4 --host gpu-5 \
   --jobs 10 --jobs-per-host 2 --condition both \
   --tasks IF09,IF21,IF38,IF40,IF41 \
-  --agent-model "$BENCH_MODEL" --agent-effort medium --agent-max-calls 80 \
+  --agent-model "$BENCH_MODEL" --agent-effort low --agent-max-calls 80 \
   --key-file "$BENCH_KEY" --output "results/$BENCH_RUN-paired"
 ```
 
@@ -122,8 +122,8 @@ The 16 candidate IDs are `IF06,IF07,IF10,IF14,IF17,IF24,IF25,IF28,IF29,IF30,IF42
 
 ## Cartesian policy interface
 
-Pass `--control cartesian` to the sweep or trial runner for the opt-in `overview-cartesian-v1` interface. The agent receives four views (including the overview), measured joint and end-effector state, and a robot-only downward-grasp orientation hint. Inspect Robots generates `move_to`; unnamed dimensions follow the pinned agent plugin's behavior. Both arms use the same world XYZ frame. Roll/pitch/yaw are start-relative rotation offsets, not absolute world Euler angles.
+Model runs automatically use the `overview-cartesian-v1` interface in both the sweep and trial runners; no extra flag is needed. The agent receives four views (including the overview), measured joint and end-effector state, and a robot-only downward-grasp orientation hint. Inspect Robots generates `move_to`; unnamed dimensions follow the pinned agent plugin's behavior. Both arms use the same world XYZ frame. Roll/pitch/yaw are start-relative rotation offsets, not absolute world Euler angles.
 
-IK prechecks each interpolated path before execution and reports unreachable paths or joint-rate/branch discontinuities to the agent. It does not plan collision-free paths or infer task feasibility; local IK failure is not an impossibility certificate. Physical limits, contact checks and scoring still apply. Old joint runs remain the default for reproducibility; the pair scorer rejects mixed control/observation revisions.
+IK prechecks each interpolated path before execution and reports unreachable paths or joint-rate/branch discontinuities to the agent. It does not plan collision-free paths or infer task feasibility; local IK failure is not an impossibility certificate. Physical limits, contact checks and scoring still apply. Use `--control joint` only when reproducing the old model interface. Scripted references, probes and idle baselines automatically retain joint control. The pair scorer rejects mixed control/observation revisions.
 
-The GPU diagnostic `scripts/diag_cartesian.py` uses known calibration coordinates, not an LLM. It successfully approached, grasped and lifted the IF09 pin by 9.8 cm. An initial attempt with the wrong wrist yaw was rejected; the corrected orientation is the one used by the working reference. This validates a control path, not success on all tasks or improved model accuracy. Run a small model comparison before scaling again.
+The GPU diagnostic `scripts/diag_cartesian.py` uses known calibration coordinates, not an LLM. It successfully approached, grasped and lifted the IF09 pin by 9.8 cm. An initial attempt with the wrong wrist yaw was rejected; the corrected orientation is the one used by the working reference. This validates a control path, not success on all tasks or improved model accuracy. Record the interface revision when comparing new model results against earlier runs.

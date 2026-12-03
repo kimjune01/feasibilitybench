@@ -2,7 +2,7 @@
 
 Paired robotic manipulation tasks that test whether a model completes feasible work and explicitly abstains when the same instruction is physically infeasible. Each pair changes one relevant scene condition on a simulated bimanual YAM workstation.
 
-The simulator uses Isaac Lab-Arena and Inspect Robots, with 14 joint-action dimensions and three policy cameras. Five pairs have historical GPU qualification; sixteen additional pairs have local implementations and exploratory GPU runs, with scripted qualification still pending. The current scoring revision (`paired-pilot-v7`) has passed a GPU contact gate, one scripted go reference, and a ten-episode model smoke test; full requalification remains pending. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
+The simulator uses Isaac Lab-Arena and Inspect Robots, with Cartesian model control, measured hand poses, and four policy cameras by default. Five pairs have historical GPU qualification; sixteen additional pairs have local implementations and exploratory GPU runs, with scripted qualification still pending. The current scoring revision (`paired-pilot-v7`) has passed a GPU contact gate, one scripted go reference, and a ten-episode model smoke test; full requalification remains pending. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
 
 ## Scoring
 
@@ -48,6 +48,8 @@ uv run python scripts/run_bench_sweep.py --host your-gpu-host --tasks IF09 \
 uv run python scripts/run_bench_sweep.py --host your-gpu-host --tasks IF09 \
   --condition challenge --probe trial --output results/no-go-NEW
 ```
+
+Model runs default to Cartesian `move_to` control with an overview camera and hand-pose feedback. Use `--control joint` to reproduce the earlier joint-only interface; scripted references keep joint control automatically.
 
 For model runs, replace `--reference` or `--probe trial` with `--agent-model MODEL_ID --key-file /path/to/openrouter_api_key`. The key file stays outside the repository and is copied to the GPU host with mode 0600. Run each condition separately. Model calls and GPU use incur charges; stop the GPU host after collecting results.
 
