@@ -7,12 +7,21 @@ import numpy as np
 from pxr import Usd, UsdPhysics, UsdShade
 
 from bench.scenes import build_task_scene
-from bench.pinch_diagnostic import configure_variant, contact_summary
+from bench.pinch_diagnostic import configure_variant, contact_summary, lowest_point_z
 
 ROBOT = Path(__file__).resolve().parents[1] / 'vendor/yamlab-assets/yam.usd'
 
 
 class PinchDiagnosticTests(unittest.TestCase):
+    def test_tipping_about_an_edge_is_not_a_lift(self):
+        angle = np.deg2rad(17)
+        state = dict(pos=[0, 0, .76 + .012 * np.sin(angle)],
+                     quat=[np.cos(angle / 2), np.sin(angle / 2), 0, 0])
+        points = [[0, -.012, 0], [0, .012, 0], [0, 0, .0025]]
+        self.assertAlmostEqual(lowest_point_z(state, points), .76)
+        state['pos'][2] += .003
+        self.assertAlmostEqual(lowest_point_z(state, points), .763)
+
     def test_bilateral_contact_requires_the_same_substep(self):
         paths = ['/World/RightArm/arm/left_finger', '/World/RightArm/arm/right_finger']
         f = np.zeros((4, 2, 3))

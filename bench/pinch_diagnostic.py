@@ -8,6 +8,13 @@ from bench.scenes import api, bind_physics, physics_material
 VARIANTS = ('baseline', 'high-friction', 'small-offset', 'oily')
 
 
+def lowest_point_z(state, points):
+    """World height of the lowest actual disc vertex, so tipping cannot count as lifting."""
+    w, x, y, z = np.asarray(state['quat']) / np.linalg.norm(state['quat'])
+    vertical = np.array([2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x*x + y*y)])
+    return float(state['pos'][2] + np.min(np.asarray(points) @ vertical))
+
+
 def configure_variant(stage, variant):
     if variant not in VARIANTS:
         raise ValueError(variant)
