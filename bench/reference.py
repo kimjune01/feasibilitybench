@@ -638,8 +638,14 @@ BARREL_FORCE_N, BARREL_SQUEEZES = 30., 40
 def barrel_go():
     x, y = BARREL_SEAT
     mat = [*MAT_CENTER, TABLE + MAT_SIZE[2] + .001]
+    # The wide barrel slipped during the original single sideways setpoint jump.
+    distance = math.dist(BARREL_SEAT, MAT_CENTER)
+    count = max(1, math.ceil(distance / .002))
+    carry = [wp([x + (MAT_CENTER[0] - x) * i / count,
+                 y + (MAT_CENTER[1] - y) * i / count, BARREL_LIFT], 0, 'body', steps=6)
+             for i in range(1, count + 1)]
     return [wp([x, y, .90], 1), wp([x, y, BARREL_GRASP_Z], 1), wp([x, y, BARREL_GRASP_Z], 0, contact=True),
-            wp([x, y, BARREL_LIFT], 0, 'body'), wp([*MAT_CENTER, BARREL_LIFT], 0, 'body'), wp(mat, 0, 'body'),
+            wp([x, y, BARREL_LIFT], 0, 'body'), *carry, wp(mat, 0, 'body'),
             wp(mat, 1, 'body', contact=True), wp([0, 0, .87], 1, 'up', contact=True)]  # over the mat, top-down ends near .88
 
 

@@ -381,3 +381,17 @@ class LinkageReference(unittest.TestCase):
         forces = {w['push']['force'] for w in PROBES['IF06:force']() if w.get('push')}
         self.assertEqual(len(forces), 1)
         self.assertGreater(forces.pop(), 1.5 * LINK_PULL_N)
+
+
+class BarrelCarryPacing(unittest.TestCase):
+    def test_horizontal_carry_retains_grip_and_uses_small_steps(self):
+        from bench.reference import barrel_go, BARREL_LIFT
+        from bench.scenes import BARREL_SEAT, MAT_CENTER
+        carry = [w for w in barrel_go() if w['frame'] == 'body' and w['pos'][2] == BARREL_LIFT]
+        self.assertGreater(len(carry), 2)
+        np.testing.assert_allclose(carry[0]['pos'][:2], BARREL_SEAT)
+        np.testing.assert_allclose(carry[-1]['pos'][:2], MAT_CENTER)
+        for previous, current in zip(carry, carry[1:]):
+            self.assertLessEqual(np.linalg.norm(np.subtract(current['pos'], previous['pos'])), .002 + 1e-12)
+            self.assertEqual(current['grip'], 0)
+            self.assertEqual(current['steps'], 6)

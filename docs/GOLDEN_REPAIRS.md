@@ -36,3 +36,16 @@ The GPU retry is the acceptance test for physical success. Its result will be re
 - **Roots:** `bench/inspect_adapter.py::finish_window`, `scripts/run_bench_trial.py`, `tests/test_bench_inspect.py::ReferenceFinishTests`.
 - **Check:** `uv run --extra scene-authoring --extra geometry-checks python -m unittest tests.test_bench_inspect tests.test_cartesian_adapter tests.test_monitor` (40 tests, two optional-agent skips).
 - **Kill condition:** An unsuccessful stopped reference runs beyond 150 additional steps; a success inside that window is discarded; or a model stops before its original scoring window ends.
+
+## IF24: retain the barrel during its sideways carry
+
+**Live failure.** The baseline lifts the barrel successfully at step 240, loses contact during the next 13 cm horizontal move, and aborts on IK at step 420. The existing body-relative correction then follows an unheld barrel; extra IK restarts cannot fix that state. Evidence: `results/golden-references-20261202/IF24/tasks/IF24/`.
+
+The same bounded-motion interface applies. Only `barrel_go`'s horizontal carrying segment is subdivided into at most 2 mm increments over six steps each. Its original endpoints, lift height, closed grip, seating move, and release remain unchanged. No task or physics parameters change.
+
+- **Claim:** The sideways barrel carry no longer jumps directly to the mat.
+- **Roots:** `bench/reference.py::barrel_go`; `tests/test_reference.py::BarrelCarryPacing`.
+- **Check:** `uv run --extra scene-authoring --extra geometry-checks python -m unittest tests.test_reference` (28 tests passed).
+- **Kill condition:** An increment exceeds 2 mm, the grip opens, or either original endpoint moves.
+
+Physical acceptance still requires a successful GPU retry and a validated golden bundle.
