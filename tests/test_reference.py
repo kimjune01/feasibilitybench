@@ -525,7 +525,9 @@ class DiscGraspRecovery(unittest.TestCase):
                                           wp([*DISC_SEAT, TABLE + .01], .1, 'body'))}
         runtime.body_states = lambda: {'disc': {'pos': [*DISC_SEAT, TABLE]}}
         controller.corrections = CORRECTIONS
-        command = controller.act(runtime.joints)
+        from unittest.mock import patch
+        with patch('bench.reference.DISC_GRASPS', [(90, 0, -.012), (90, 0, .012)]):
+            command = controller.act(runtime.joints)
         self.assertEqual(controller.disc_attempt, 1)
         self.assertEqual(command['targets'][13], 1)
         self.assertEqual(controller.index, 1)

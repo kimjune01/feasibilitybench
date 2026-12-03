@@ -22,9 +22,11 @@ Link 1 needs the fastest downward speed of any robot point that can be in the sl
 point that is sum_i |dz/dq_i| over the box |qdot_i| <= 1: exact. Over poses it is a search (differential
 evolution, then local refinement), as in bench/hole.py: search evidence, not a proof. Poses with a hull
 vertex inside a solid (the sealed case, the sleeve's wall, the table) cannot happen and are dropped; an edge
-can cross a solid with every vertex outside, and those poses stay in, which only loosens the bound. The
-fastest pose found is also the reference's strike: all six joints at full speed, so the bound at that pose is
-what the strike gets.
+can cross a solid with every vertex outside, and those poses stay in, which only loosens the bound.
+The historical search used closed fingers and sampled hull vertices; it is not a
+certificate over all gripper configurations or collision-free trajectories. The executable reference
+uses a separately checked open-finger pose. Neither a kinematic speed nor the ideal carried rise proves
+a successful launch in the simulator.
 """
 import math
 

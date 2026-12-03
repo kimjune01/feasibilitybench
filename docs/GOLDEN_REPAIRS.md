@@ -22,7 +22,7 @@ This follows [interface-driven code scavenging](https://www.june.kim/interface-d
 - **Check:** `uv run --extra scene-authoring --extra geometry-checks python -m unittest tests.test_reference tests.test_linkage` (41 tests passed).
 - **Kill condition:** Any carry increment exceeds 2 mm, changes the closed-grip command, or fails to reach an original route endpoint.
 
-The GPU retry is the acceptance test for physical success. Its result will be recorded before claiming this repair produces a golden.
+The successful GPU acceptance result is recorded below.
 
 ## Exhausted references: bounded failure, not a stationary five-minute wait
 
@@ -48,7 +48,7 @@ The same bounded-motion interface applies. Only `barrel_go`'s horizontal carryin
 - **Check:** `uv run --extra scene-authoring --extra geometry-checks python -m unittest tests.test_reference` (28 tests passed).
 - **Kill condition:** An increment exceeds 2 mm, the grip opens, or either original endpoint moves.
 
-Physical acceptance still requires a successful GPU retry and a validated golden bundle.
+The successful GPU retry and validated golden bundle are recorded below.
 
 ## IF10 and IF17: vertical motion through tight clearances
 
@@ -74,4 +74,34 @@ IF25's peak sustained per-arm force fell from 18.82 N to 6.32 N, below the exist
 
 The [golden registry](../goldens/README.md) links the archives and exact source revisions. Videos, traces and physical scores were independently checked by the golden validator; no model API calls were used. The final repair suite ran 525 tests with four optional skips. A further eight golden-packaging tests passed after adding the GPL license to archived source.
 
-IF30, IF42 and IF46 remain unproven. A failed reference is not evidence of physical impossibility, and no geometry or scoring threshold was relaxed to create a golden.
+At the end of that initial round, IF30, IF42 and IF46 remained unproven. The follow-up below resolves IF30. A failed reference is not evidence of physical impossibility; no geometry or scoring threshold was relaxed.
+
+
+## Follow-up: IF30 proved; IF42 and IF46 still unproven
+
+Fourteen additional canonical go-reference episodes ran on one existing L40S host, at no more than two concurrent trials. No model API calls were made. Evidence is retained locally in `results/golden-retry3-20261202/`; `attempts.json` indexes scores, detailed errors and measured object motion. Existing successful tasks were not rerun.
+
+### IF30: the camera, not the rod, blocked the final insertion
+
+The original insertion path had a 51 mm reversal near zero tilt. A shallow, continuous path removed that jump but still stalled. Checking full robot hulls against the fixture exposed the actual blocker: the wrist camera crosses the wall as the held rod moves inward. Checking only the rod's geometry missed this collision.
+
+A supported top-surface slide was also tested, including live rod-height tracking; it barely moved the rod. The retained controller instead releases the partially inserted rod, moves the empty hand over the wall, and regrasps at x=0.527 m. Carries of at most 12 mm keep the hand between x=0.515 and x=0.527, clear of the tube and wall. It repeats until the original back-stop goal is reached, then releases and settles.
+
+- **Physical result:** score 1, 4,436 steps / 147.87 simulated seconds; no rule violations or dropped object. Sustained fixture force was 1.44 N under the unchanged 25 N limit.
+- **Source/evidence:** `5b67e46`, batch `rod-v4`; [manifest](../goldens/IF30.json). All 4,437 video frames and archive/file checksums were checked.
+- **Checks:** short insertion increments, full robot hull clearance including the camera, measured rod-axis following, regrasp/carry coverage, and the existing physical goal tests.
+- **Kill condition:** hand/fixture intersection, untracked carried-object motion, a force violation, or missing original physical completion.
+
+### IF42: reject an unheld-object carry early
+
+Five new episodes tested gradual closure, partial and full closure, different wrist yaws, tilted grasps and offsets along the finger pads. The largest observed rise was about 0.5 mm; none produced a usable lift. A yaw-zero candidate exceeded the wrist's rotation range, so candidate approach/pinch poses now have IK checks before a GPU run. Two later fingertip-end grasps also failed.
+
+A general reference bug was fixed: `frame='body'` waypoints previously accepted a hand reaching its target even when the object did not follow. They now compare the measured object position with the requested object position. A failed lift therefore stops before an empty-hand carry can masquerade as object tracking. Failed grasp alternatives remain in the retained run evidence and Git history; the default keeps the best observed proposal rather than repeating exhausted candidates. This remains an unproven candidate, not a golden.
+
+### IF46: a real full stroke, still short of the bell
+
+The original closed-finger strike never contacted the cap. Its vertex-only geometry check missed edges crossing the sleeve. Full edge sampling found legal approaches, and an open-finger strike completed the plunger stroke. Five new episodes compared impact poses, follow-through, drive lead and a locally optimized path. The best retained launch (`strike-v4`, source `856114c`) reached **0.983681 m**; the unchanged goal is **1.036943 m**, a **53.3 mm** shortfall. Faster kinematic candidates performed worse in simulation, so the default restores the best measured stroke.
+
+The historical speed search and ideal carried-rise calculation are design estimates, not a demonstrated launch or an exhaustive no-go certificate. The catalog and source comments now say so. Geometry, actuator limits, physics, timer and success monitor remain unchanged. IF46 remains unqualified.
+
+Validation on the retained defaults: 536 tests run, six optional tests skipped; the suite passed. The IF30 archive and all 4,437 video frames were independently verified. All ten organization instances were verified STOPPED after collection.

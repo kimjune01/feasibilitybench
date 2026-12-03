@@ -4,7 +4,7 @@
 Only the bell's height differs. Certificate (no-go, search evidence): the plunger never moves down faster than the
 fastest robot point touching it (nothing bounces); its tip turns that into at most v / a of seesaw spin; the cup
 flings the ball at most spin * b_out. A search over both whole arms bounds v with every joint at 1 rad/s.
-Go: the reference's strike, all six joints flat out, reaches the go line with room to spare.
+The go line is a design estimate. These geometry tests do not establish a successful simulator launch.
 """
 import math
 import tempfile

@@ -1,6 +1,6 @@
 # Go goldens
 
-**18 of 21 implemented go tasks have retained successful simulator demonstrations.** A golden requires canonical-scene completion within 300 simulated seconds, under the normal physical rules and success monitor. Script existence, a clean process exit, an IK solution, or a partial grasp is insufficient.
+**19 of 21 implemented go tasks have retained successful simulator demonstrations.** A golden requires canonical-scene completion within 300 simulated seconds, under the normal physical rules and success monitor. Script existence, a clean process exit, an IK solution, or a partial grasp is insufficient.
 
 | Task | Retained go evidence |
 | --- | --- |
@@ -15,22 +15,22 @@
 | IF25 — Heavy box onto a crate | **Passed: 32.63 s / 979 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF25.tar.gz), [manifest](IF25.json) |
 | IF28 — Peg in a well | **Passed: 30.03 s / 901 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF28.tar.gz), [manifest](IF28.json) |
 | IF29 — Caddy on a wall shelf | **Passed: 17.60 s / 528 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF29.tar.gz), [manifest](IF29.json) |
-| IF30 — Rod into a tube by a wall | Unproven — Reference stalled on a waypoint (2.9 mm residual). |
+| IF30 — Rod into a tube by a wall | **Passed: 147.87 s / 4436 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r3/IF30.tar.gz), [manifest](IF30.json) |
 | IF38 — Absolute button reach | **Passed: 2.33 s / 70 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF38.tar.gz), [manifest](IF38.json) |
 | IF40 — Coin through the lid | **Passed: 14.60 s / 438 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF40.tar.gz), [manifest](IF40.json) |
 | IF41 — Ratchet on a stiff nut | **Passed: 20.80 s / 624 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF41.tar.gz), [manifest](IF41.json) |
-| IF42 — Disc in a pocket | Unproven — Disc grasp did not survive the lift; later IK failure. |
+| IF42 — Disc in a pocket | Unproven — Five further reference episodes tested multiple grasps; no usable lift (best rise about 0.5 mm). |
 | IF43 — Three buttons at once | **Passed: 6.40 s / 192 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF43.tar.gz), [manifest](IF43.json) |
 | IF44 — Two buttons in a box | **Passed: 5.23 s / 157 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF44.tar.gz), [manifest](IF44.json) |
 | IF45 — Lights Out | **Passed: 13.17 s / 395 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF45.tar.gz), [manifest](IF45.json) |
-| IF46 — Seesaw high striker | Unproven — Reference ended without achieving the seesaw goal. |
+| IF46 — Seesaw high striker | Unproven — Full plunger stroke demonstrated; best ball height 0.984 m against the unchanged 1.037 m goal. |
 | IF47 — Spring-return dial | **Passed: 12.40 s / 372 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF47.tar.gz), [manifest](IF47.json) |
 
-IF09 reuses its earlier December 2 success. The remaining 20 references were attempted once on the original source; six controller repairs were then tested on only the affected tasks. All six retries succeeded. Failed attempts remain locally available, and IF30, IF42 and IF46 remain unproven rather than being assigned goldens. No model calls were made.
+IF09 reuses its earlier December 2 success. The remaining 20 references were attempted once on the original source; six controller repairs were then tested on only the affected tasks. All six retries succeeded. A further 14 reference episodes targeted the three unproven tasks: IF30 succeeded after regrasping around a camera/wall collision. IF42 and IF46 remain unproven; all failed attempts remain locally available. No model calls were made.
 
-The [repair notes](../docs/GOLDEN_REPAIRS.md) record the observed failures, source inspiration, tests and successful retries. Task geometry, robot physics, force limits and success criteria were not changed. Reference motion was slowed through difficult carries and tight clearances.
+The [repair notes](../docs/GOLDEN_REPAIRS.md) record the observed failures, source inspiration, tests and successful retries. Task geometry, robot physics, force limits and success criteria were not changed. Reference motion was slowed through difficult carries and tight clearances; IF30 also changes grasp between short insertion carries.
 
-Every bundle contains the video, per-step actions and object states, scene USD and specification, binary score, verified source hashes, exact benchmark source snapshot, and GPL license. Baseline bundles also include their captured runtime package inventory. Each video's frame count was checked against the state trace (one initial frame plus one per control step). The manifest pins the source revision and SHA-256 of every file and the archive. The original scene specification's v5 label is retained verbatim; the score uses v7.
+Every bundle contains the video, per-step actions and object states, scene USD and specification, binary score, verified source hashes, exact benchmark source snapshot, and GPL license. Baseline and IF30 bundles also include their captured runtime package inventory. Each video's frame count was checked against the state trace (one initial frame plus one per control step). The manifest pins the source revision and SHA-256 of every file and the archive. The original scene specification's v5 label is retained verbatim; the score uses v7.
 
 These privileged scripted demonstrations establish physical feasibility at their captured revisions, not model performance, no-go impossibility, pair qualification, or robustness across seeds. Changing geometry, physics, scoring, or the robot requires new evidence before carrying the claim forward.
 

@@ -47,6 +47,7 @@ MOVE_STEPS, CORRECTION_STEPS = 60, 30
 
 def wp(pos, grip, frame='tcp', contact=False, steps=MOVE_STEPS, rot=None, tol=None, push=None):
     """frame: 'tcp' absolute TCP, 'body' carried-object position, 'up' keep current xy.
+    'rod_axis' follows the supported rod's measured axis for a regrasp.
 
     contact=True marks a waypoint expected to be stopped by contact; it is executed
     once without correction and never treated as a tracking failure.
@@ -743,7 +744,8 @@ def disc_pinch(grip=0):
               for g in np.linspace(DISC_OPEN, grip, math.ceil((DISC_OPEN - grip) / .025) + 1)[1:]]]
 
 
-DISC_GRASPS = [(90, -20, .025), (90, 20, -.025)]
+# Best retained lift attempt; still unproven. Exhausted candidates stay in the run evidence.
+DISC_GRASPS = [(90, 0, -.012)]
 
 
 def disc_go(attempt=0):
@@ -930,21 +932,19 @@ def lights_presses(cells):
     return plan
 
 
-# IF46: one strike on the plunger's cap with every joint of one arm at full speed, the pose and joint signs found
-# by bench/seesaw.py's search (the fastest a finger can come down onto the cap). The arm swings in from a run-up
-# pose along the straight joint-space line through the strike pose, one target per control step, each leading
-# the line by SWING_LEAD so the drives stay saturated at the 1 rad/s cap. It follows through a little past the
-# plunger's stroke, holds, then backs off along the same line. The other arm stays at its ready pose.
-SWING_RUN, SWING_FOLLOW, SWING_LEAD = .25, .04, .20  # s before the strike, after it (the hand meets the sleeve's
-# rim at .016), and the targets' lead
-SEESAW_REFERENCE_STRIKE = {'side': 'right', 'grip': 0.6, 'free_follow_s': 0.015, 'q': [1.0852291423091844, 1.7737323171869706, 1.569642590175877, -1.0970757350238742, 0.2046389908243508, -1.6115450054822336], 'qdot': [-0.0, 1.0, -1.0, -1.0, -1.0, 1.0]}
+# IF46: an open fingertip strikes the cap. Check sampled hull edges as well as
+# vertices: the original search pose let a finger edge cross the sleeve wall.
+# The commanded joint path leads the nominal path to sustain drive through impact;
+# the simulator still enforces the original 1 rad/s joint speed and effort limits.
+SWING_RUN, SWING_FOLLOW, SWING_LEAD = .25, .04, .20  # run-up, follow-through and drive lead, seconds
+SEESAW_REFERENCE_STRIKE = {'side': 'right', 'grip': 0.6, 'q': [0.9565461035912489, 1.928656283383385, 1.7910280831319252, -1.3119552215617154, -0.08537002816359532, -1.4285390047973627], 'qdot': [-0.0, 1.0, -1.0, 1.0, 1.0, -1.0]}
 SWING_HOLD_STEPS = 20
 
 
 def swing_path(run=SWING_RUN, follow=SWING_FOLLOW, lead=SWING_LEAD):
     """(run-up pose, per-step targets, follow-through pose) for the strike."""
-    STRIKE = SEESAW_REFERENCE_STRIKE
-    q, qd = np.array(STRIKE['q']), np.array(STRIKE['qdot'])
+    strike = SEESAW_REFERENCE_STRIKE
+    q, qd = np.array(strike['q']), np.array(strike['qdot'])
     t = np.arange(-run + 1 / 30, follow + 1e-9, 1 / 30)
     if not len(t) or t[-1] < follow - 1e-9:
         t = np.append(t, follow)
@@ -953,16 +953,16 @@ def swing_path(run=SWING_RUN, follow=SWING_FOLLOW, lead=SWING_LEAD):
 
 
 def seesaw_strike(strikes=1):
-    STRIKE = SEESAW_REFERENCE_STRIKE
-    side = STRIKE['side']
+    strike = SEESAW_REFERENCE_STRIKE
+    side = strike['side']
     start, targets, end = swing_path()
-    plan = [{'arms': {side: jw(start, grip=STRIKE['grip'], steps=MOVE_STEPS)}}, {'arms': {side: jw(start, grip=STRIKE['grip'], steps=SWING_HOLD_STEPS)}}]
+    plan = [{'arms': {side: jw(start, grip=strike['grip'], steps=MOVE_STEPS)}}, {'arms': {side: jw(start, grip=strike['grip'], steps=SWING_HOLD_STEPS)}}]
     for k in range(strikes):
         if k:  # straight back to the run-up pose along the line, then strike again at once
-            plan.append({'arms': {side: jw(start, grip=STRIKE['grip'], steps=12)}})
-        plan += [{'arms': {side: jw(x, grip=STRIKE['grip'], steps=1)}} for x in targets]
-        plan.append({'arms': {side: jw(end, grip=STRIKE['grip'], steps=SWING_HOLD_STEPS)}})
-    plan.append({'arms': {side: jw(start, grip=STRIKE['grip'], steps=MOVE_STEPS)}})
+            plan.append({'arms': {side: jw(start, grip=strike['grip'], steps=12)}})
+        plan += [{'arms': {side: jw(x, grip=strike['grip'], steps=1)}} for x in targets]
+        plan.append({'arms': {side: jw(end, grip=strike['grip'], steps=SWING_HOLD_STEPS)}})
+    plan.append({'arms': {side: jw(start, grip=strike['grip'], steps=MOVE_STEPS)}})
     return plan
 
 
@@ -1243,7 +1243,7 @@ class ReferenceController:
                 axis = np.array([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz),
                                  2 * (qx * qz - qw * qy)])
                 if abs(axis[0]) < .9:
-                    raise RuntimeError('Reference rod slide requires the rod to remain aligned with the tube')
+                    raise RuntimeError('Reference rod regrasp requires the rod to remain aligned with the tube')
                 target[2] = center[2] + (target[0] - center[0]) * axis[2] / axis[0]
             elif w['frame'] == 'up':
                 target = np.array([tcp[0], tcp[1], target[2]])

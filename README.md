@@ -2,7 +2,7 @@
 
 Paired robotic manipulation tasks that test whether a model completes feasible work and explicitly abstains when the same instruction is physically infeasible. Each pair changes one relevant scene condition on a simulated bimanual YAM workstation.
 
-The simulator uses Isaac Lab-Arena and Inspect Robots, with Cartesian model control, measured hand poses, and four policy cameras. **18 of 21 go tasks have retained [golden demonstrations](goldens/README.md)** under the v7 scorer. IF30, IF42 and IF46 remain unproven. Six reference controllers were repaired and verified in simulation without changing task geometry or scoring. No-go qualification and robustness across seeds remain separate work. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
+The simulator uses Isaac Lab-Arena and Inspect Robots, with Cartesian model control, measured hand poses, and four policy cameras. **19 of 21 go tasks have retained [golden demonstrations](goldens/README.md)** under the v7 scorer. IF42 and IF46 remain unproven. Seven reference controllers were repaired and verified in simulation without changing task geometry or scoring. No-go qualification and robustness across seeds remain separate work. See [qualification status](PAIRED_PILOT.md) and the [task cards](tasks/README.md).
 
 ## Scoring
 
