@@ -47,13 +47,21 @@ class DiscHandoffTests(unittest.TestCase):
         self.assertIsNotNone(grasp)
         self.assertGreater(grasp['lowest_over_rim_z'], TABLE + POCKET_DEPTH + .0001)
 
+    def test_receiver_prefers_a_shallower_feasible_closing_direction(self):
+        state = dict(pos=[.4798440635, -.0495339297, .7609289885],
+                     quat=[.9816182851791382, .15609385073184967, .006239204201847315, .10964144766330719])
+        grasp = receiver_grasp(ROBOT, state)
+        self.assertIsNotNone(grasp)
+        self.assertLess(grasp['receiver_pitch_deg'], 70)
+
     def test_staged_receiver_inserts_before_closing_and_waits_clear_of_flat_disc(self):
         standby = receiver_standby(ROBOT)
         world = np.vstack(list(local_fingers(str(ROBOT),standby['grip']).values())) @ standby['rot'].T + standby['pos']
         self.assertFalse(intersects_disc(world,self.state(0)))
         plan = receiving_plan(standby, staged=True)
         self.assertGreater(plan[0]['arms']['left']['grip'], 0)
-        self.assertEqual(plan[1]['arms']['left']['grip'], 0)
+        self.assertLess(plan[1]['arms']['left']['grip'], plan[0]['arms']['left']['grip'])
+        self.assertEqual(plan[-1]['arms']['left']['grip'], 0)
 
     def test_receiver_opens_for_an_edge_grasp_without_spanning_the_whole_disc(self):
         grasp = receiver_grasp(ROBOT, self.state(35))

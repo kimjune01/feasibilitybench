@@ -70,8 +70,7 @@ def receiver_grasp(robot_usd, state, grip=.12):
     if aligned is not None: return aligned
     alternatives = [g for pitch in (20, 30, 40, 50, 60, 70)
                     if (g := candidate(pitch, .0003, .0015)) is not None]
-    return max(alternatives, key=lambda g: min(g['lowest_finger_z']-TABLE,
-               g['lowest_over_rim_z']-TABLE-POCKET_DEPTH), default=None)
+    return min(alternatives, key=lambda g: abs(g['receiver_pitch_deg']-actual_pitch), default=None)
 
 
 def intersects_disc(world_points, state, padding=0.):
@@ -113,7 +112,8 @@ def receiving_plan(grasp, staged=False):
     def left(at, g=grip, steps=6, contact=True):
         return {'arms': {'left': wp(at, g, rot=rot, steps=steps, contact=contact)}}
     if staged:
-        return [left(pos,steps=3),left(pos,0.,steps=30),left(pos,0.,steps=15)]
+        return [left(pos,steps=3), *[left(pos,float(g)) for g in np.linspace(grip,0.,13)[1:]],
+                left(pos,0.,steps=15)]
     return [left(pos + .06*outward + [0,0,.03], steps=90, contact=False),
             left(pos + .03*outward, steps=60, contact=False),
             *[left(pos + float(d)*outward) for d in np.linspace(.029, 0., 30)],
