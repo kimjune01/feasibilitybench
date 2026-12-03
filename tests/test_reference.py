@@ -553,3 +553,17 @@ class RodSurfaceTracking(unittest.TestCase):
         c.act(runtime.joints)
         target = c.pending['right'][0]
         self.assertAlmostEqual(target[2], .775 + ROD_DIAMETER / 2 + FINGERTIP - .0015)
+
+class DiscCandidateReachability(unittest.TestCase):
+    def test_each_grasp_candidate_has_reachable_approach_and_pinch_poses(self):
+        from bench.reference import DISC_GRASPS, disc_go
+        from bench.kinematics import solve_ik
+        model = export_model(ROBOT)
+        for attempt in range(len(DISC_GRASPS)):
+            q = list(READY[7:13])
+            for w in disc_go(attempt):
+                if w['frame'] != 'tcp':
+                    break
+                r = solve_ik(model, w['pos'], w['rot'], q, side='right', attempts=8)
+                self.assertTrue(r['converged'], (attempt, w['pos']))
+                q = r['joints']

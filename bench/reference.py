@@ -740,7 +740,7 @@ def disc_pinch(grip=0):
               for g in np.linspace(DISC_OPEN, grip, math.ceil((DISC_OPEN - grip) / .025) + 1)[1:]]]
 
 
-DISC_GRASPS = [(90, 0, 0.), (45, 0, 0.), (0, 0, 0.), (135, 0, 0.),
+DISC_GRASPS = [(90, 0, 0.), (45, 0, 0.), (180, 0, 0.), (135, 0, 0.),
                (90, 5, 0.), (90, -5, 0.), (90, 0, .012), (90, 0, -.012)]
 
 
