@@ -9,6 +9,11 @@ ROBOT = Path(__file__).resolve().parents[1] / 'vendor/yamlab-assets/yam.usd'
 
 
 class TwoGripperTests(unittest.TestCase):
+    def test_corner_approach_offsets_the_wrists_from_the_contact(self):
+        poses = grasp_poses(ROBOT, 35, roll=15)
+        self.assertGreater(poses['right'][0][0] - .48, .003)
+        self.assertLess(poses['left'][0][0] - .48, -.003)
+
     def test_opposing_grippers_reach_the_original_disc(self):
         poses = grasp_poses(ROBOT, 35)
         model = export_model(ROBOT)

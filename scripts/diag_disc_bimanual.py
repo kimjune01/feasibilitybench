@@ -11,6 +11,7 @@ p.add_argument('--output', type=Path, required=True)
 p.add_argument('--robot-usd', type=Path, required=True)
 p.add_argument('--tilt', type=float, default=35.)
 p.add_argument('--force', type=float, default=2.)
+p.add_argument('--roll', type=float, default=0.)
 AppLauncher.add_app_launcher_args(p)
 a = p.parse_args(); a.enable_cameras = True
 a.output.mkdir(parents=True, exist_ok=False)
@@ -35,10 +36,10 @@ try:
     ar._scene_fields = tracked_fields
     rt = ar.ArenaRuntime('IF42', a.output, a.robot_usd, a.device, app, 'control')
     rt.reset(); ref = ReferenceController(rt)
-    ref.plan, lift_end = two_gripper_plan(a.robot_usd, a.tilt, a.force)
+    ref.plan, lift_end = two_gripper_plan(a.robot_usd, a.tilt, a.force, a.roll)
     sensor = rt.contact_sensors['disc']; paths = sensor.cfg.filter_prim_paths_expr
     points = rt.stage.GetPrimAtPath('/World/Props/disc/shape').GetAttribute('points').Get()
-    summary = dict(tilt=a.tilt, force=a.force, mode='diagnostic', benchmark_eligible=False,
+    summary = dict(tilt=a.tilt, force=a.force, roll=a.roll, mode='diagnostic', benchmark_eligible=False,
                    steps=0, both_arms_contact_steps=0, max_lowest_point_z=-1., clear_of_pocket_steps=0)
     error = None
     def vectors(t):
