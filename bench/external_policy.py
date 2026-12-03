@@ -6,14 +6,22 @@ DIMENSIONS = ('x','y','z','roll','pitch','yaw','gripper')
 MAX_STEP = np.array(([.001]*3+[.01]*3+[.02])*2)
 
 
-def command_plan(command, current):
+def command_plan(command, current, *, gripper_targets=None):
     if not isinstance(command,dict):raise ValueError('Command must be an object')
     kind=command.get('type')
     if kind in ('done','give_up'):return None
     if kind not in ('move','hold'):raise ValueError('Use move, hold, done or give_up')
     steps=command.get('steps',1 if kind=='move' else 30)
     if type(steps) is not int or not 1<=steps<=600:raise ValueError('steps must be 1..600')
-    current=np.asarray(current,dtype=float);goal=current.copy();changed=False
+    current=np.asarray(current,dtype=float).copy();goal=current.copy();changed=False
+    if gripper_targets is not None:
+        for i,side in enumerate(('left','right')):
+            prior=float(gripper_targets[i]);dims=command.get(side,{}) if kind=='move' else {}
+            if not isinstance(dims,dict):raise ValueError('Unknown arm dimensions')
+            desired=dims.get('gripper',prior)
+            # A blocked jaw's measured aperture is not its motor target. Preserve closing
+            # force when that target is unchanged, including explicit repeated close commands.
+            if desired==prior:current[7*i+6]=goal[7*i+6]=prior
     if kind=='move':
         for i,side in enumerate(('left','right')):
             dims=command.get(side,{})

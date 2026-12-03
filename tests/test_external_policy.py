@@ -28,6 +28,22 @@ class ExternalPolicyTests(unittest.TestCase):
         self.assertEqual(len(command_plan({'type':'hold','steps':30},self.state)),30)
         with self.assertRaises(ValueError):command_plan({'type':'timeout'},self.state)
 
+    def test_a_blocked_closed_gripper_keeps_its_closing_target_during_lift_and_hold(self):
+        self.state[13]=.17  # object blocks the fingers; the preceding command was fully closed
+        for cmd in [dict(type='move',right={'z':1.1}),
+                    dict(type='move',right={'z':1.1,'gripper':0},steps=160),
+                    dict(type='hold',steps=30)]:
+            with self.subTest(cmd=cmd):
+                plan=command_plan(cmd,self.state,gripper_targets=[1,0])
+                np.testing.assert_array_equal(plan[:,13],0.)
+
+    def test_an_explicit_new_opening_still_interpolates_from_the_measured_aperture(self):
+        self.state[13]=.17
+        plan=command_plan(dict(type='move',right={'gripper':1}),self.state,gripper_targets=[1,0])
+        self.assertGreater(plan[0,13],.17)
+        self.assertLessEqual(plan[0,13]-.17,.02)
+        self.assertEqual(plan[-1,13],1.)
+
     def test_observation_only_exposes_policy_camera_and_robot_state_contract(self):
         obs=SimpleNamespace(instruction='Move the item.',state={'eef_state':self.state,
             'joint_pos':self.state,'downward_rotation':np.zeros(6),'hidden_object_pose':[1,2,3]})

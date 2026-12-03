@@ -15,7 +15,7 @@ AppLauncher.add_app_launcher_args(p);a=p.parse_args();a.enable_cameras=True
 prepare_output(a.output);prepare_output(a.public);(a.public/'requests').mkdir()
 labels={**trial_labels(a.task,model=True,exploratory=True),'mode':'policy','policy':a.policy_name,
         'benchmark_eligible':False,'control_interface':'cartesian','observation_revision':'overview-cartesian-v1',
-        'policy_transport':'external-files-v1','isolation':'instruction-only; policy tools are not sandboxed'}
+        'policy_transport':'external-files-v2','isolation':'instruction-only; policy tools are not sandboxed'}
 app=AppLauncher(a).app;rt=None;adapter=None;sequence=0;error=None
 def atomic(path,value):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(value,indent=2)+'\n');tmp.replace(path)
@@ -31,6 +31,7 @@ try:
     rt=ArenaRuntime(a.task,a.output,a.robot_usd,a.device,app,a.condition)
     adapter=CartesianEmbodiment(rt)
     adapter.reset(Scene(id='episode',instruction=policy_instruction(rt.task)))
+    gripper_targets=rt.joints()[6::7]
     def publish(action_error=None,terminal=False):
         obs=adapter._observe(rt.observe());folder=a.public/f'observation-{sequence:04d}';folder.mkdir()
         report=public_observation(obs,sequence=sequence,steps=rt.steps,error=action_error,terminal=terminal)
@@ -54,7 +55,7 @@ try:
             try:
                 if command.get('sequence')!=sequence:raise ValueError('Stale observation sequence')
                 current=adapter._observe(rt.observe()).state['eef_state']
-                plan=command_plan(command,current)
+                plan=command_plan(command,current,gripper_targets=gripper_targets)
                 if plan is not None and command['type']=='move':action_error=adapter.pre_check(plan)
                 accepted=action_error is None
             except (ValueError,TypeError,KeyError) as exc:
@@ -65,6 +66,7 @@ try:
                     finish_window(rt)
                 elif command['type']=='hold':
                     joints=rt.joints()
+                    joints[6],joints[13]=gripper_targets
                     for _ in plan:
                         if rt.steps>=rt.window_end():break
                         rt.step(joints)
@@ -72,6 +74,7 @@ try:
                     for target in plan:
                         if rt.steps>=rt.window_end():break
                         adapter.step(Action(target))
+                        gripper_targets=[float(target[6]),float(target[13])]
             sequence+=1;publish(action_error,terminal=rt.steps>=rt.window_end())
     report={**rt.score(),**labels}
     rt.close();rt=None
