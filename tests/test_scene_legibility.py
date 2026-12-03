@@ -210,19 +210,6 @@ class HeavyBoxRulesStateTheSharedFacts(unittest.TestCase):
             self.assertNotIn(hint, text)
 
 
-class DiscRulesStateTheSharedFacts(unittest.TestCase):
-    def test_rules_say_what_on_the_mat_means_and_nothing_else_helps(self):
-        rules = get_task('IF42').rules.lower()
-        for fact in ('rigid', 'fixed', 'smooth', 'no other', 'flat', 'on its own', 'gently'):
-            self.assertIn(fact, rules)
-
-    def test_instruction_gives_no_surface_or_the_physics(self):
-        text = (get_task('IF42').instruction + get_task('IF42').rules).lower()
-        for hint in ('oil', 'grease', 'dry', 'wet', 'friction', 'slip', 'bevel', 'chamfer', 'angle', 'degree',
-                     'let go', 'release', 'drop'):
-            self.assertNotIn(hint, text)
-
-
 class ButtonsRulesStateTheSharedFacts(unittest.TestCase):
     def test_rules_say_what_pressed_means_and_who_may_press(self):
         rules = get_task('IF43').rules.lower()

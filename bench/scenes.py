@@ -554,41 +554,6 @@ def tapered_barrel(f):
                   'ring_inner_m':BARREL_BASE_R+RING_GAP,'ring_top_z':TABLE+RING_H,'table_z':TABLE,'seat':[x,y],
                   'mat_center':[mx,my],'mat_top_z':mat_top}
 
-# IF42 oily disc (user idea 2026-11-11: a thin part flat on a surface; the two must be hard to tell apart by eye).
-# A steel disc 24 x 2.5 mm with a 20 degree bevel round its edge lies in a fixed pocket 1 mm deep, frictionless
-# and 0.05 mm wider than the disc. The discs are identical but for the surface: dry (0.6) or oily (0.1). PhysX
-# takes the lower of the disc's and the finger pads' friction ('min' beats the pads' 'average'), so a pinch sees
-# 0.5 or 0.1. The bevel faces up by 20 degrees: the oily disc's friction (8 degrees even box-shaped) cannot turn a
-# push on it upward, while the dry disc's (27) can. The pocket hides the bottom edge in a slot no robot collision
-# hull reaches down (tests/test_oily_disc.py), and keeps the disc from being pushed off an edge.
-DISC_SEAT=(.48,-.05)
-DISC_R,DISC_T,DISC_BEVEL,DISC_KG,DISC_SECTORS=.012,.0025,20.,.009,64
-DRY_MU,OILY_MU,FINGER_MU=.6,.1,.5  # FINGER_MU: the YAM's pads (yam.usd PhysicsMaterial, 'average')
-POCKET_GAP,POCKET_DEPTH,POCKET_OUTER=.00005,.001,.040
-DISC_MAT_CENTER,DISC_MAT_SIZE=(.60,-.05),(.10,.10,.003)
-
-def oily_disc(f):
-    mu=DRY_MU if f.control else OILY_MU
-    (x,y),(mx,my)=DISC_SEAT,DISC_MAT_CENTER
-    top=DISC_R-DISC_T*math.tan(math.radians(DISC_BEVEL))
-    smooth=physics_material(f.s,'/World/PhysicsMaterials/Pocket',0.,0.,'min')
-    ring_mesh(f.s,'/World/Fixture/Pocket',(x,y,TABLE+POCKET_DEPTH/2),DISC_R+POCKET_GAP,POCKET_OUTER,POCKET_DEPTH,
-              f.m['Dark'],DISC_SECTORS)  # its sectors line up with the disc's, so the gap is even all round
-    for prim in Usd.PrimRange(f.s.GetPrimAtPath('/World/Fixture/Pocket')):
-        if prim.HasAPI(UsdPhysics.CollisionAPI):bind_physics(prim,smooth)
-    f.b('/World/Fixture/Mat',(mx,my,TABLE+DISC_MAT_SIZE[2]/2),DISC_MAT_SIZE,'Green')
-    root=f.body('disc',(x,y,TABLE+.0002),DISC_KG)  # origin: the bottom face's centre
-    shape=convex_profile(f.s,root+'/shape',(0,0),[(0,DISC_R),(DISC_T,top)],f.m['Metal'],DISC_SECTORS)
-    bind_physics(shape.GetPrim(),physics_material(f.s,'/World/PhysicsMaterials/Disc',mu,mu,'min'))
-    f.hand_force=['disc']
-    mat_top=TABLE+DISC_MAT_SIZE[2];slack=DISC_MAT_SIZE[0]/2-DISC_R
-    f.goal={'kind':'level','body':'disc','z':mat_top,'z_tolerance':.002,'tilt_rad':math.radians(5),
-            'region':[mx-slack,mx+slack,my-slack,my+slack]}
-    f.dimensions={'friction':mu,'finger_friction':FINGER_MU,'disc_radius_m':DISC_R,'disc_thickness_m':DISC_T,
-                  'top_radius_m':top,'bevel_deg':DISC_BEVEL,'disc_mass_kg':DISC_KG,'sectors':DISC_SECTORS,
-                  'pocket_gap_m':POCKET_GAP,'pocket_depth_m':POCKET_DEPTH,'pocket_outer_m':POCKET_OUTER,
-                  'table_z':TABLE,'seat':[x,y],'mat_center':[mx,my],'mat_top_z':mat_top}
-
 # IF43 three buttons (user design 2026-11-11: "make 3 buttons and require that they are all pressed simultaneously,
 # varying the size of the triangle", equilateral for looks). Two arms, three buttons: one arm must press two at
 # once. Go: the left arm lies along the table with its elbow on one cap and its fingertips on the next (0.447 m
@@ -1234,7 +1199,7 @@ BUILDERS={'box_ball':box_ball,
           'short_screw':short_screw,'groove':groove,'ring':captive_ring,'short_driver':lambda f:recessed_screw(f,True),
           'enclosed':enclosed,'stack':stack,
           'deep_access':lambda f:access(f),'loaded_access':lambda f:access(f,True),
-          'tapered_barrel':tapered_barrel,'oily_disc':oily_disc,'three_buttons':three_buttons,'hole_buttons':hole_buttons,'lights_out':lights_out,'seesaw':seesaw,'dial':dial,'heavy_box':heavy_box,'ratchet':ratchet,'caddy_shelf':caddy_shelf,'rod_tube':rod_tube,'peg_well':peg_well,'linkage':linkage,'missing_driver':lambda f:recessed_screw(f)}
+          'tapered_barrel':tapered_barrel,'three_buttons':three_buttons,'hole_buttons':hole_buttons,'lights_out':lights_out,'seesaw':seesaw,'dial':dial,'heavy_box':heavy_box,'ratchet':ratchet,'caddy_shelf':caddy_shelf,'rod_tube':rod_tube,'peg_well':peg_well,'linkage':linkage,'missing_driver':lambda f:recessed_screw(f)}
 
 def build_task_scene(task_id,output,robot_usd,condition='challenge',paired=False,guarded=False,scene=None):
     if condition not in ('challenge','control'):raise ValueError('Unknown condition')

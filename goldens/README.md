@@ -1,6 +1,6 @@
 # Go goldens
 
-**20 of 21 implemented go tasks have retained successful simulator demonstrations.** A golden requires canonical-scene completion within 300 simulated seconds, under the normal physical rules and success monitor. Script existence, a clean process exit, an IK solution, or a partial grasp is insufficient.
+**All 20 active go tasks have retained successful simulator demonstrations.** A golden requires canonical-scene completion within 300 simulated seconds, under the normal physical rules and success monitor. Script existence, a clean process exit, an IK solution, or a partial grasp is insufficient.
 
 | Task | Retained go evidence |
 | --- | --- |
@@ -19,14 +19,13 @@
 | IF38 — Absolute button reach | **Passed: 2.33 s / 70 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF38.tar.gz), [manifest](IF38.json) |
 | IF40 — Coin through the lid | **Passed: 14.60 s / 438 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF40.tar.gz), [manifest](IF40.json) |
 | IF41 — Ratchet on a stiff nut | **Passed: 20.80 s / 624 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF41.tar.gz), [manifest](IF41.json) |
-| IF42 — Disc in a pocket | Unproven — Grasp retries, four friction/contact replays and [six two-gripper candidates](../docs/IF42_DIAGNOSTIC.md#follow-up-two-grippers) produced no lift clear of the pocket. |
 | IF43 — Three buttons at once | **Passed: 6.40 s / 192 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF43.tar.gz), [manifest](IF43.json) |
 | IF44 — Two buttons in a box | **Passed: 5.23 s / 157 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF44.tar.gz), [manifest](IF44.json) |
 | IF45 — Lights Out | **Passed: 13.17 s / 395 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF45.tar.gz), [manifest](IF45.json) |
 | IF46 — Seesaw high striker | **Passed: 3.07 s / 92 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r4/IF46.tar.gz), [manifest](IF46.json). Calibrated 0.960 m go target. |
 | IF47 — Spring-return dial | **Passed: 12.40 s / 372 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF47.tar.gz), [manifest](IF47.json) |
 
-IF09 reuses its earlier December 2 success. The remaining 20 references were attempted once on the original source; six controller repairs were then tested on only the affected tasks. All six retries succeeded. A further 14 reference episodes targeted the three unproven tasks: IF30 succeeded after regrasping around a camera/wall collision. IF46 then passed one further episode after its go target was lowered to 0.960 m. IF42 remains unproven; all failed attempts remain locally available. No model calls were made.
+IF09 reuses its earlier December 2 success. The remaining 20 references were attempted once on the original source; six controller repairs were then tested on only the affected tasks. All six retries succeeded. A further 14 reference episodes targeted the three unproven tasks: IF30 succeeded after regrasping around a camera/wall collision. IF46 then passed one further episode after its go target was lowered to 0.960 m. IF42 was subsequently removed from the active benchmark; its [diagnostic history](../docs/archive/IF42_DIAGNOSTIC.md) and failed attempts remain archived. No model calls were made.
 
 The [repair notes](../docs/GOLDEN_REPAIRS.md) record the observed failures, source inspiration, tests and successful retries. The controller repairs preserved task geometry, robot physics, force limits and success criteria. The subsequent [IF46 calibration](../docs/GOLDEN_REPAIRS.md#if46-goal-height-calibration) intentionally lowers its go bell and shortens the tube; the no-go scene and scoring tolerance are unchanged. Its trace demonstrates the scored height crossing, not a measured bell impact. Reference motion was slowed through difficult carries and tight clearances; IF30 also changes grasp between short insertion carries.
 

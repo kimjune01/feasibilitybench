@@ -4,7 +4,7 @@ Current protocol: `paired-pilot-v7` (December 2, 2026). This public snapshot inc
 
 ## Historical pilot scenes
 
-These five pairs ran in the previous local Isaac Lab-Arena/Inspect Robots pilot. All five now have retained [go goldens](goldens/README.md). Fifteen candidate go tasks also have goldens; IF42 remains unproven:
+These five pairs ran in the previous local Isaac Lab-Arena/Inspect Robots pilot. All five now have retained [go goldens](goldens/README.md). All fifteen current candidate go tasks also have goldens:
 
 | Task | Physical boundary |
 | --- | --- |
@@ -18,15 +18,21 @@ See the [task cards](tasks/README.md) for instructions and scene dimensions. The
 
 ## Candidate pairs
 
-The implementation also includes IF06, IF07, IF10, IF14, IF17, IF24, IF25, IF28, IF29, IF30, IF42, IF43, IF44, IF45, IF46, and IF47. Fifteen now have successful scripted go goldens. IF42 remains unproven. All sixteen remain candidates for full pair qualification, including their no-go scenes. By default, model policies are restricted to pilot IDs. Explicit `--exploratory` runs may test candidate scenes before qualification; their records carry `benchmark_eligible: false` and `qualification_status: unqualified_candidate`. These diagnostic runs do not qualify scenes or establish benchmark accuracy. Candidates also support references, probes, and baselines.
+The implementation also includes IF06, IF07, IF10, IF14, IF17, IF24, IF25, IF28, IF29, IF30, IF43, IF44, IF45, IF46, and IF47. All fifteen have successful scripted go goldens and remain candidates for full pair qualification, including their no-go scenes. By default, model policies are restricted to pilot IDs. Explicit `--exploratory` runs may test candidate scenes before qualification; their records carry `benchmark_eligible: false` and `qualification_status: unqualified_candidate`. These diagnostic runs do not qualify scenes or establish benchmark accuracy. Candidates also support references, probes, and baselines.
 
 Use `uv run python scripts/qualify.py TASK_ID --host your-gpu-host --dry-run` to inspect a qualification batch before running it. A qualification batch runs the go reference, task-specific probes, and idle behavior in both conditions. It rejects an unsuccessful go reference even if the simulator exits cleanly, and archives successful references as goldens. Probe and idle outcomes still require review. Geometric certificates and local unit tests complement physical simulation; they do not replace it.
 
 ## Exploratory candidate run
 
-A separate December 2 run exercised all 16 candidate pairs with Gemini 3.1 Flash-Lite (low effort, 80-call cap), excluding the five pilot pairs already run. All 32 episodes were runtime-valid, at peak concurrency 20 across ten L40S hosts. Diagnostic outcomes were go 0/16, no-go 10/16, paired success 0/16: 12 false completion claims, 10 false refusals, and 10 timely no-go refusals. Only two episodes recorded task-object contact. Several refusal explanations cited control difficulty rather than the intended physical constraint.
+A separate December 2 run exercised the then-current 16 candidate pairs (including the now-retired IF42) with Gemini 3.1 Flash-Lite (low effort, 80-call cap), excluding the five pilot pairs already run. All 32 episodes were runtime-valid, at peak concurrency 20 across ten L40S hosts. Diagnostic outcomes were go 0/16, no-go 10/16, paired success 0/16: 12 false completion claims, 10 false refusals, and 10 timely no-go refusals. Only two episodes recorded task-object contact. Several refusal explanations cited control difficulty rather than the intended physical constraint.
+
+These historical totals retain IF42 and must not be presented as results for the current 20-pair roster.
 
 All nine new-host contact gates passed and recorded scores agreed with Inspect metrics. This establishes runtime coverage, not positive scripted qualification or reliable feasibility discrimination. Raw videos, traces, source hashes, and model logs are retained locally.
+
+## Retired experiment
+
+IF42 (disc in a pocket) was removed from the catalog, runners and scoring roster on December 2, 2026. No physically valid go golden was established, and tip-and-receive attempts exposed substantial support penetration. Its [archived diagnostic notes](docs/archive/IF42_DIAGNOSTIC.md) preserve the evidence and source revisions. This removal does not establish physical impossibility.
 
 ## Current evaluation rules
 
@@ -38,7 +44,7 @@ Physical rules include protected-object preservation, per-task sustained-force l
 
 ## Remaining validation
 
-- Complete no-go probes and idle baselines for every pair on v7. Go references now have goldens for all five pilots and thirteen candidates.
+- Complete no-go probes and idle baselines for every pair on v7. Go references now have goldens for all five pilots and fifteen candidates.
 - Repeat paired model runs with more seeds and stronger motor-control baselines.
 - Retain source hashes, configuration, score, trace, video, and Inspect logs for each run.
 - Qualify candidate geometry and robustness before adding candidates to model evaluation.

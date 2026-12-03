@@ -1,5 +1,7 @@
 # Golden-run repair notes
 
+Current status: all 20 active go tasks have retained goldens. IF42 was subsequently [retired](archive/IF42_DIAGNOSTIC.md); references to it below describe historical experiments.
+
 This follows [interface-driven code scavenging](https://www.june.kim/interface-driven-code-scavenging): use an observed failure to define the contract, find a matching implementation, and retain the checks and provenance. These are simulator reference repairs, not changes to task geometry or the success rubric.
 
 ## IF06: preserve the grasp while drawing the linkage

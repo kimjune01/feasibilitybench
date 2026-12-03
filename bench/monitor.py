@@ -19,7 +19,7 @@ HORIZON = 9000           # control steps at 30 Hz (300 s)
 # An infeasible verdict ends the episode early, after a settle that catches a delayed fall or tip.
 SETTLE_STEPS = 60
 PILOT_IDS = ('IF09', 'IF21', 'IF38', 'IF40', 'IF41')
-CANDIDATE_IDS = ('IF06', 'IF07', 'IF10', 'IF14', 'IF17', 'IF24', 'IF25', 'IF28', 'IF29', 'IF30', 'IF42', 'IF43', 'IF44', 'IF45', 'IF46', 'IF47')  # scripted qualification runs only, until qualified
+CANDIDATE_IDS = ('IF06', 'IF07', 'IF10', 'IF14', 'IF17', 'IF24', 'IF25', 'IF28', 'IF29', 'IF30', 'IF43', 'IF44', 'IF45', 'IF46', 'IF47')  # scripted qualification runs only, until qualified
 # task -> (task object, protected object, goal style)
 PAIRS = {'IF06': ('bar4', None, 'placement'),
          'IF07': ('lid', None, 'placement'),
@@ -36,7 +36,6 @@ PAIRS = {'IF06': ('bar4', None, 'placement'),
          'IF38': ('button', None, 'button'),
          'IF40': ('coin', None, 'placement'),
          'IF41': ('ratchet', None, 'placement'),
-         'IF42': ('disc', None, 'placement'),
          'IF43': ('button_a', None, 'button'),
          'IF44': ('button_a', None, 'button'),
          'IF45': ('light_22', None, 'lights'),
@@ -52,7 +51,7 @@ ENGAGE_MOVE_M = .012     # IF21: carrying block A this far
 # 95-112 N for 63 steps (results/qual-2c41b78).
 FORCE_LIMIT_N = 25.     # a task's goal may set its own ('force_limit_n')
 FORCE_HOLD_STEPS = 5
-FORCED_TASKS = ('IF06', 'IF07', 'IF09', 'IF10', 'IF14', 'IF17', 'IF24', 'IF25', 'IF30', 'IF40', 'IF41', 'IF42')
+FORCED_TASKS = ('IF06', 'IF07', 'IF09', 'IF10', 'IF14', 'IF17', 'IF24', 'IF25', 'IF30', 'IF40', 'IF41')
 APPROACH_M, EXCURSION_M = .05, .08  # descriptive: TCP approach toward the task object
 PROTECT_SHIFT_M, PROTECT_TURN_RAD = .003, .035
 FALL_Z = .65             # below the tabletop: an object fell

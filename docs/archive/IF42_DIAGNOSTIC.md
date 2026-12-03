@@ -1,4 +1,8 @@
-# IF42 friction and contact experiment
+# Retired experiment: IF42 disc in a pocket
+
+**Retired from the active benchmark on December 2, 2026.** We never established a physically valid go golden or a validated feasibility boundary. Later tip-and-receive attempts exposed several millimetres of support penetration. The catalog entry, scene, controllers, diagnostic scripts and task-specific tests have been removed. These notes and their evidence are historical; they do not define an active task or establish impossibility.
+
+The runnable experiment code is preserved at [revision `59d0195`](https://github.com/kimjune01/feasibilitybench/tree/59d0195). Commands below require that historical checkout, or the exact source revision pinned by the relevant evidence file; they do not run against the current benchmark. Raw videos, traces and source archives remain in the local `results/` directories cited below.
 
 Four controlled replays did not lift the disc clear of its pocket. Raising friction changed the response from slipping to tipping, but did not establish a usable grasp. Reducing contact offsets did not help this motion. The experiment does not establish a PhysX friction bug or prove the task impossible.
 
@@ -19,7 +23,7 @@ The evidence points toward the grasp/contact geometry as the next thing to inspe
 
 ## Evidence and reproduction
 
-The [machine-readable comparison](evidence/if42-friction-20261202.json) pins simulator source `ecdc1c1fe71006a05dd668016dc816c4f642fb96`, analysis source `4948f82`, and the common replay's SHA-256. Remote source files were checked against that commit; the external robot asset was checked against the local copy. Raw traces, 523-frame videos for each variant, authored materials, source snapshot, runtime inventory and shutdown records are retained in `results/if42-friction-20261202/`. All episodes completed without monitor rule violations; none completed the task. No model calls were made.
+The [machine-readable comparison](../evidence/if42-friction-20261202.json) pins simulator source `ecdc1c1fe71006a05dd668016dc816c4f642fb96`, analysis source `4948f82`, and the common replay's SHA-256. Remote source files were checked against that commit; the external robot asset was checked against the local copy. Raw traces, 523-frame videos for each variant, authored materials, source snapshot, runtime inventory and shutdown records are retained in `results/if42-friction-20261202/`. All episodes completed without monitor rule violations; none completed the task. No model calls were made.
 
 On a configured Isaac host, copy `scripts/diag_disc_pinch.py` in addition to the usual benchmark sync and provide a JSONL replay containing one 14-element `targets` array per control step:
 
@@ -50,7 +54,7 @@ Six new candidates used both arms as opposing pincers: closed grippers approache
 
 The new logging records contact positions and tangential friction forces as well as normal forces. Friction is acting: at step 510 of the 25° trial, the left hand exerted about 1.562 N downward normal force and 0.338 N upward friction; the right hand exerted 1.457 N downward and 0.198 N upward friction. Those contacts still pushed the disc into the floor. During lifting, some contacts moved onto the top face or disappeared. This narrows the problem to obtaining a stable edge grasp; it does not establish a simulator friction bug or prove the task impossible.
 
-The [bimanual comparison](evidence/if42-bimanual-20261202.json) pins each source revision. Raw evidence and a two-gripper screenshot are in `results/if42-bimanual-20261202/`. All six videos contain the expected 871 frames. Remote source snapshots were verified against their commits. The full suite passed at the first candidate revision (543 tests, six optional skips), and 68 relevant tests passed after the final approach changes. No model calls were made.
+The [bimanual comparison](../evidence/if42-bimanual-20261202.json) pins each source revision. Raw evidence and a two-gripper screenshot are in `results/if42-bimanual-20261202/`. All six videos contain the expected 871 frames. Remote source snapshots were verified against their commits. The full suite passed at the first candidate revision (543 tests, six optional skips), and 68 relevant tests passed after the final approach changes. No model calls were made.
 
 ```sh
 /data/env_isaaclab/bin/python scripts/diag_disc_bimanual.py --headless \
@@ -78,7 +82,7 @@ The approach blockage exposed a controller error: commanding closure while appro
 
 **The apparent tipping progress is compromised by support penetration.** At the best receiving-edge frame (step 682 of `closed-force4`), one edge was 6.953 mm above the table while the lowest vertex was 2.633 mm below it. The shallower trials penetrated by up to 6.859 mm, exceeding the disc's 2.5 mm thickness. This is evidence of an unphysical contact response under these commands, not proof of a valid tip or of task impossibility. It does not identify the specific solver/collision cause. The next prerequisite is a controlled support-contact check under load, including loaded penetration, before tuning the handoff further or accepting an IF42 golden. The existing task monitor reported no rule violations despite this penetration; it is not a contact-fidelity validator.
 
-The [handoff evidence](evidence/if42-handoff-20261202.json) pins four simulator source revisions and hashes each trial's scene, traces, summary and video. Remote sources were verified against those commits and the local robot asset. All seven videos have exactly one initial frame plus one frame per control step. Raw evidence, source archives, runtime inventory, screenshots and shutdown records are in `results/if42-handoff-20261202/`. The final suite passed 554 tests with six optional skips. No model calls were made.
+The [handoff evidence](../evidence/if42-handoff-20261202.json) pins four simulator source revisions and hashes each trial's scene, traces, summary and video. Remote sources were verified against those commits and the local robot asset. All seven videos have exactly one initial frame plus one frame per control step. Raw evidence, source archives, runtime inventory, screenshots and shutdown records are in `results/if42-handoff-20261202/`. The final suite passed 554 tests with six optional skips. No model calls were made.
 
 ```sh
 /data/env_isaaclab/bin/python scripts/diag_disc_handoff.py --headless \

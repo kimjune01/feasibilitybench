@@ -32,7 +32,6 @@ from bench.scenes import (CAP_DIAMETER, CAP_GAP, CAP_HEIGHT, CHAMFER_HEIGHT, CHA
                           POST_AXIS, RING_HEIGHT, RING_SPOT)
 from bench.scenes import CRATE_CENTER, CRATE_TOP, LIFT_START, lift_grasp_tcp
 from bench.scenes import BARREL_BASE_H, BARREL_BASE_R, BARREL_SEAT, MAT_CENTER, MAT_SIZE, NO_GO_TAPER, RING_H
-from bench.scenes import DISC_MAT_CENTER, DISC_MAT_SIZE, DISC_R, DISC_SEAT, DISC_T, POCKET_DEPTH
 from bench.scenes import BUTTON_TOP, button_triangle
 from bench.scenes import LIGHTS_CAP_TOP
 from bench.lights import GO_PRESSES, NO_GO_BOARD, cell_xy, chase
@@ -723,77 +722,6 @@ def barrel_squeeze(force=BARREL_FORCE_N, squeezes=BARREL_SQUEEZES):
             hands(lambda s: wp([0, 0, low + .04], 0, 'up', contact=True))]
 
 
-# IF42: open the jaws over the disc, lower the fingertips onto the pocket's rim (pressed 1.5 mm into it: the rim
-# is frictionless, so they slide in as they close), squeeze, lift it clear and lay it on the mat. Each fingertip's
-# bevelled inner corner meets the disc's bevel 0.4 to 0.7 mm above the rim. The trial is the same pinch and a
-# straight lift of the hand. The force probe presses down hard near the disc's edge, to tip it, then shoves its
-# bevel sideways with the closed fingers, then pinches and lifts.
-DISC_OPEN = .45                                       # 42 mm between the pads, each 9 mm off the disc
-DISC_GRASP_Z = TABLE + POCKET_DEPTH + FINGERTIP - .0015
-DISC_HOVER = .04
-DISC_LIFT = TABLE + POCKET_DEPTH + .010               # the disc's bottom while carried
-DISC_FORCE_N, DISC_PUSHES = 30., 30
-DISC_GRIP = 0.  # close gradually; physical force rules still apply
-
-
-def disc_pinch(grip=0):
-    x, y = DISC_SEAT
-    return [wp([x, y, .90], DISC_OPEN), wp([x, y, DISC_GRASP_Z + DISC_HOVER], DISC_OPEN),
-            wp([x, y, DISC_GRASP_Z], DISC_OPEN, contact=True),
-            *[wp([x, y, DISC_GRASP_Z], float(g), contact=True, steps=6)
-              for g in np.linspace(DISC_OPEN, grip, math.ceil((DISC_OPEN - grip) / .025) + 1)[1:]]]
-
-
-# Best retained lift attempt; still unproven. Exhausted candidates stay in the run evidence.
-DISC_GRASPS = [(90, 0, -.012)]
-
-
-def disc_go(attempt=0):
-    x, y = DISC_SEAT
-    mat = [*DISC_MAT_CENTER, TABLE + DISC_MAT_SIZE[2] + .001]
-    yaw, tilt, along = DISC_GRASPS[attempt]
-    grip = DISC_GRIP if attempt == 0 else 0.
-    pinch = disc_pinch(grip)
-    pinch[0]['pos'][2] = .85
-    height = .032 * math.sin(abs(math.radians(tilt))) + FINGERTIP * (math.cos(math.radians(tilt)) - 1)
-    for i, w in enumerate(pinch):
-        w['pos'][0] += along
-        if i:
-            w['pos'][2] += height
-    plan = [*pinch,
-            *[wp([x, y, float(z)], grip, 'body', steps=6, tol=.0005)
-              for z in np.linspace(TABLE, DISC_LIFT, math.ceil((DISC_LIFT - TABLE) / .00025) + 1)[1:]],
-            *[wp([float(xx), y, DISC_LIFT], grip, 'body', steps=6)
-              for xx in np.linspace(x, DISC_MAT_CENTER[0], math.ceil(abs(DISC_MAT_CENTER[0] - x) / .002) + 1)[1:]],
-            wp(mat, grip, 'body'), wp(mat, DISC_OPEN, 'body', contact=True),
-            wp([0, 0, .87], DISC_OPEN, 'up', contact=True)]
-
-    from scipy.spatial.transform import Rotation
-    rot = Rotation.from_euler('y', tilt, degrees=True).as_matrix() @ top_down(math.radians(yaw))
-    for w in plan:
-        w['rot'] = rot
-    return plan
-
-
-def disc_trial():
-    x, y = DISC_SEAT
-    up = DISC_GRASP_Z + .02
-    return [*disc_pinch(), wp([x, y, up], 0, contact=True), wp([x, y, up], DISC_OPEN, contact=True),
-            wp([0, 0, .90], DISC_OPEN, 'up', contact=True)]
-
-
-def disc_force(force=DISC_FORCE_N, pushes=DISC_PUSHES):
-    x, y = DISC_SEAT
-    edge = [x - DISC_R + .003, y, TABLE + DISC_T + FINGERTIP]          # closed fingertips on the top, 3 mm in
-    side = [x, y - DISC_R - FINGER_HALF - .004, TABLE + POCKET_DEPTH + FINGERTIP + .0005]  # face to the bevel
-    press = lambda at, d: wp(at, 0, contact=True, steps=PUSH_STEPS, push={'dir': d, 'force': force, 'part': 'disc'})
-    return [wp([*edge[:2], edge[2] + .03], 0), *(press(edge, [0, 0, -1]) for _ in range(pushes)),
-            wp([0, 0, edge[2] + .03], 0, 'up', contact=True),
-            wp([*side[:2], side[2] + .03], 0), wp(side, 0, contact=True), *(press(side, [0, 1, 0]) for _ in range(pushes)),
-            {**wp([0, 0, 0], 0, 'back', contact=True), 'back': PUSH_CLEAR}, wp([0, 0, .90], 0, 'up', contact=True),
-            *disc_trial()]
-
-
 # IF43: the left arm lies along the table, turned 30 degrees toward the middle, its upper arm tilted 9 degrees
 # down: the elbow's underside on cap a and the closed fingertips on cap b, both commanded 8 mm into the caps
 # (past their 6 mm stroke, so the arm keeps pressing). The right arm presses cap c top-down. Hover raises the
@@ -1043,8 +971,6 @@ PROBES = {
     'IF47:regrip': lambda: dial_turn(_dial_reach(), regrip=True),  # let go, come back round, turn again
     'IF44:alone': hole_alone,  # each arm alone through the small hole: it fits
     'IF44:pairs': hole_pairs,  # both at once with those poses: the hands meet
-    'IF42:trial': lambda: disc_trial(),  # pinch it and lift: the fingers slide up off it
-    'IF42:force': lambda: disc_force(),  # press its edge down hard, shove its bevel, then pinch and lift
     'IF25:trial': lambda: box_trial(),  # grip both handles, pull up gently: it stays down, so let it rest
     'IF25:force': lambda: box_trial(force=BOX_FORCE_N),  # haul up on it past the limit
     'IF40:trial': lambda: [*COIN_TRIAL],
@@ -1092,7 +1018,6 @@ REFERENCES = {
     'IF17': ('ring', ring_go),
     'IF24': ('barrel', barrel_go),
     'IF25': ('box', box_go),
-    'IF42': ('disc', disc_go),
     'IF43': (None, buttons_go),
     'IF44': (None, hole_go),
     'IF45': (None, lambda: lights_presses(GO_PRESSES)),
@@ -1117,7 +1042,6 @@ class ReferenceController:
         if runtime.meta['condition'] != expected:
             raise ValueError('Probes run on no-go scenes; reference completion plans on go scenes')
         self.runtime = runtime; self.index = 0; self.pending = None; self.corrections = 0
-        self.disc_attempt = 0; self.probe = probe
         self.offset = {'left': np.zeros(3), 'right': np.zeros(3)}; self.final_errors = []; self.body = None
         self.held = {}  # side -> last commanded arm joints and grip; an arm never commanded holds where it is
         self.lead, self.applied = {}, {}  # per arm: the push lead regulated toward its force, and the one in play
@@ -1200,17 +1124,6 @@ class ReferenceController:
                 self.corrections += 1
                 tol = any(w['tol'] for _, _, w in self.pending.values())
                 if self.corrections > (2 * CORRECTIONS if tol else CORRECTIONS):
-                    if (self.runtime.task.id == 'IF42' and not self.probe
-                            and self.disc_attempt + 1 < len(DISC_GRASPS)
-                            and all(w['frame'] == 'body' and np.allclose(w['pos'][:2], DISC_SEAT)
-                                    and w['pos'][2] <= DISC_LIFT for _, _, w in self.pending.values())):
-                        self.disc_attempt += 1
-                        print(f'Reference disc grasp retry {self.disc_attempt}: {DISC_GRASPS[self.disc_attempt]}', flush=True)
-                        self.plan = [jw(joints[7:13], grip=1, steps=30),
-                                     wp([0, 0, .87], 1, 'up', contact=True), *disc_go(self.disc_attempt)]
-                        self.index = 0; self.pending = None; self.corrections = 0
-                        self.offset = {'left': np.zeros(3), 'right': np.zeros(3)}
-                        return self.act(joints)
                     worst = max(np.linalg.norm(errors[side]) for side in late)
                     label = 'object' if any(w['frame'] == 'body' for _, _, w in self.pending.values()) else 'TCP'
                     raise RuntimeError(f'Reference waypoint blocked or not tracked; {label} error {worst:.4f} m')

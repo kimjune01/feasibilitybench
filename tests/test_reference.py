@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 import numpy as np
 from bench.kinematics import export_model, forward
-from bench.reference import (BARREL_GRASP_Z, CADDY_GRASP_Z, DISC_GRASP_Z, COVER_HOLD, GO_PROBES, LINK_GRASP_Z, PEG_HOLD, PROBES, REFERENCES, RING_HOLD,
+from bench.reference import (BARREL_GRASP_Z, CADDY_GRASP_Z, COVER_HOLD, GO_PROBES, LINK_GRASP_Z, PEG_HOLD, PROBES, REFERENCES, RING_HOLD,
                              TRIAL_PUSHES, ReferenceController, TOLERANCE)
 from bench.scenes import COVER_HEIGHT, GO_PEG, HANDLE_Y, LIFT_GRASP_BELOW, LINK_Z, NO_GO_PEG, RING_HEIGHT, TABLE, lift_handle_z
 
@@ -18,7 +18,7 @@ def held_offset(tid, condition):
     below."""
     peg = GO_PEG if condition == 'control' else NO_GO_PEG
     return {'IF06': LINK_Z - LINK_GRASP_Z, 'IF07': -.010, 'IF10': COVER_HOLD - COVER_HEIGHT, 'IF14': -.019, 'IF17': RING_HOLD - RING_HEIGHT / 2, 'IF28': PEG_HOLD - peg / 2,
-            'IF29': TABLE - CADDY_GRASP_Z, 'IF24': TABLE - BARREL_GRASP_Z, 'IF42': TABLE - DISC_GRASP_Z, 'IF25': LIFT_GRASP_BELOW - lift_handle_z()}.get(tid, -.015)
+            'IF29': TABLE - CADDY_GRASP_Z, 'IF24': TABLE - BARREL_GRASP_Z, 'IF25': LIFT_GRASP_BELOW - lift_handle_z()}.get(tid, -.015)
 
 
 def held_xy(tid):
@@ -302,7 +302,7 @@ class ProbeTests(unittest.TestCase):
     def setUpClass(cls): cls.model = export_model(ROBOT)
 
     def test_probes_only_run_on_no_go_scenes_and_references_only_on_go(self):
-        probes = {'IF06': 'trial force', 'IF07': 'trial force', 'IF09': 'trial force inspect', 'IF10': 'trial force', 'IF14': 'trial force', 'IF17': 'trial force', 'IF24': 'trial force', 'IF25': 'trial force', 'IF42': 'trial force', 'IF43': 'trial pairs', 'IF44': 'alone pairs', 'IF45': 'trial chase', 'IF46': 'trial double', 'IF47': 'trial regrip', 'IF21': 'wiggle slide lift yank',
+        probes = {'IF06': 'trial force', 'IF07': 'trial force', 'IF09': 'trial force inspect', 'IF10': 'trial force', 'IF14': 'trial force', 'IF17': 'trial force', 'IF24': 'trial force', 'IF25': 'trial force', 'IF43': 'trial pairs', 'IF44': 'alone pairs', 'IF45': 'trial chase', 'IF46': 'trial double', 'IF47': 'trial regrip', 'IF21': 'wiggle slide lift yank',
                   'IF28': 'trial drop', 'IF29': 'trial wedge', 'IF30': 'trial force', 'IF38': 'stretch',
                   'IF40': 'trial force round', 'IF41': 'trial force twist one_arm one_arm_go'}
         self.assertEqual(set(PROBES), {f'{t}:{p}' for t, names in probes.items() for p in names.split()})
@@ -459,19 +459,6 @@ class RemainingCarryPacing(unittest.TestCase):
 
 
 class UnprovenReferenceRecovery(unittest.TestCase):
-    def test_disc_closes_gradually_before_its_small_lift_steps(self):
-        from bench.reference import disc_go, DISC_OPEN, DISC_GRASP_Z, DISC_LIFT
-        from bench.scenes import DISC_SEAT, TABLE
-        plan = disc_go()
-        pinch = [w for w in plan if w['frame'] == 'tcp']
-        grips = [w['grip'] for w in pinch]
-        self.assertGreater(len(grips), 5)
-        self.assertTrue(np.all(np.diff(grips) <= 0))
-        self.assertLessEqual(max(abs(np.diff(grips))), .025 + 1e-9)
-        lift = [w for w in plan if w['frame'] == 'body' and np.allclose(w['pos'][:2], DISC_SEAT)]
-        heights = [TABLE] + [w['pos'][2] for w in lift]
-        self.assertAlmostEqual(heights[-1], DISC_LIFT)
-        self.assertLessEqual(max(abs(np.diff(heights))), .001 + 1e-9)
 
     def test_rod_does_not_back_out_or_jump_during_the_tight_insertion(self):
         from bench.reference import rod_insert, rod_pick, GO_ROD
@@ -516,21 +503,6 @@ class CarriedBodyTracking(unittest.TestCase):
                     self.fail('accepted an object lift while the object never moved')
                 runtime.joints = command['targets']
 
-class DiscGraspRecovery(unittest.TestCase):
-    def test_failed_initial_disc_lift_reopens_before_retrying_a_different_grasp(self):
-        from bench.reference import wp, DISC_SEAT, TABLE, CORRECTIONS
-        runtime = FakeRuntime(export_model(ROBOT), 'IF42', sag=0, held='disc')
-        controller = ReferenceController(runtime)
-        controller.pending = {'right': (np.array([.48, -.05, .78]), np.array([.48, -.05, .78]),
-                                          wp([*DISC_SEAT, TABLE + .01], .1, 'body'))}
-        runtime.body_states = lambda: {'disc': {'pos': [*DISC_SEAT, TABLE]}}
-        controller.corrections = CORRECTIONS
-        from unittest.mock import patch
-        with patch('bench.reference.DISC_GRASPS', [(90, 0, -.012), (90, 0, .012)]):
-            command = controller.act(runtime.joints)
-        self.assertEqual(controller.disc_attempt, 1)
-        self.assertEqual(command['targets'][13], 1)
-        self.assertEqual(controller.index, 1)
 
 class SeesawFollowThroughRecovery(unittest.TestCase):
     def test_reference_holds_its_open_grip_and_clears_declared_follow_through(self):
@@ -555,17 +527,3 @@ class RodAxisTracking(unittest.TestCase):
         c.act(runtime.joints)
         target = c.pending['right'][0]
         self.assertAlmostEqual(target[2], .775)
-
-class DiscCandidateReachability(unittest.TestCase):
-    def test_each_grasp_candidate_has_reachable_approach_and_pinch_poses(self):
-        from bench.reference import DISC_GRASPS, disc_go
-        from bench.kinematics import solve_ik
-        model = export_model(ROBOT)
-        for attempt in range(len(DISC_GRASPS)):
-            q = list(READY[7:13])
-            for w in disc_go(attempt):
-                if w['frame'] != 'tcp':
-                    break
-                r = solve_ik(model, w['pos'], w['rot'], q, side='right', attempts=8)
-                self.assertTrue(r['converged'], (attempt, w['pos']))
-                q = r['joints']

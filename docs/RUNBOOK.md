@@ -81,7 +81,6 @@ Verify **STOPPED**, not merely a successful stop request. Closing SSH does not s
 - **Stop returns an internal-server error during BUILDING:** retry after the build reaches READY. Escalate to Brev support if it remains unresponsive; do not assume billing stopped.
 - **Source-hash mismatch:** sync again before running. Never bypass the check.
 - **Missing dependency or contact-check failure:** fix the runtime before model evaluation; keep the failed diagnostic evidence.
-- **IF42 tip-and-receive development:** use the [diagnostic notes](IF42_DIAGNOSTIC.md#follow-up-tip-with-one-hand-receive-underneath-with-the-other). Check the lowest disc vertex against the tabletop under load: some tipping candidates penetrate the support by several millimetres despite no monitor rule violation. A raised edge is not sufficient evidence for a golden.
 - **API error or exhausted credit:** stop the batch, preserve logs, and check the provider account. Never put credentials in logs, issue reports, or commits.
 - **Dream instead of an API model:** Dream needs separate credentials and a compatible policy adapter. It is not supplied by Brev credits; verify its abstention behavior before comparing no-go scores.
 
@@ -119,7 +118,7 @@ Every host is checked against the local source hashes before any trial starts. H
 
 Use `--exploratory` to run a model on candidate tasks without waiting for full scripted qualification. Results retain their diagnostic score but are explicitly ineligible for the qualified benchmark aggregate. Keep simulator faults, rule violations, false completion claims, and refusals separate; retain images and traces that contradict expectations. Fix runtime bugs, recording the revision and retry, rather than adjusting scene geometry to obtain a desired result.
 
-The 16 candidate IDs are `IF06,IF07,IF10,IF14,IF17,IF24,IF25,IF28,IF29,IF30,IF42,IF43,IF44,IF45,IF46,IF47`. With `--condition both`, these produce 32 episodes. Twenty concurrent episodes require ten two-slot hosts. Check model credit separately from compute credit and stop all newly started hosts when collection finishes.
+The 15 candidate IDs are `IF06,IF07,IF10,IF14,IF17,IF24,IF25,IF28,IF29,IF30,IF43,IF44,IF45,IF46,IF47`. With `--condition both`, these produce 30 episodes. Twenty concurrent episodes require ten two-slot hosts. Check model credit separately from compute credit and stop all newly started hosts when collection finishes.
 
 ## Cartesian policy interface
 
@@ -143,13 +142,9 @@ uv run python scripts/goldens.py pack --batch results/go-NEW --task IF09 \
 
 The packager checks the go score, deadline, rule compliance, completion dwell, physical placement, action/state agreement, video presence and local/remote source hashes. It bundles the exact source used, scene, score, trace, actions and video. Historical runs require `--revision COMMIT`; optionally include `--runtime-freeze PATH`. Publish the archive as a release asset and retain its checksum manifest under `goldens/`.
 
-[Golden status](../goldens/README.md): 20/21 go tasks have retained demonstrations. IF42 remains unproven. IF46's golden uses the [calibrated 0.960 m go target](GOLDEN_REPAIRS.md#if46-goal-height-calibration). Goldens establish physical feasibility at their captured revision; they are separate from model scores and no-go qualification.
+[Golden status](../goldens/README.md): 20/20 active go tasks have retained demonstrations. IF42 is retired and cannot be selected; its [evidence is archived](archive/IF42_DIAGNOSTIC.md). IF46's golden uses the [calibrated 0.960 m go target](GOLDEN_REPAIRS.md#if46-goal-height-calibration). Goldens establish physical feasibility at their captured revision; they are separate from model scores and no-go qualification.
 
 An exhausted scripted reference now gets five simulated seconds to settle, then raises a reference failure if physical completion is absent. This avoids spending the remaining episode holding a failed pose; model, probe and idle scoring windows are unchanged. See [the six verified controller repairs](GOLDEN_REPAIRS.md).
 
 
 Carried-object reference waypoints now require the object itself to track the target. If a grasp fails, inspect the first lost contact or failed lift rather than chasing the object with later IK commands. For tight fixtures, include cameras, mounts and finger edges in clearance checks. IF30's retained reference uses repeated short regrasp/carry motions; a clear object-only path was insufficient. See the [follow-up results](GOLDEN_REPAIRS.md#follow-up-if30-proved-if42-and-if46-still-unproven).
-
-For IF42 friction/contact debugging, use the [fixed-replay diagnostic](IF42_DIAGNOSTIC.md). Record simultaneous finger contacts and the disc's lowest edge; origin height alone can mistake tipping for lifting. Diagnostic material/contact variants do not qualify as goldens.
-
-IF42's intended solution uses two grippers. [The bimanual diagnostic](IF42_DIAGNOSTIC.md#follow-up-two-grippers) records contacts and friction by hand and stops a failed lift before carrying. Its six retained candidates have not solved the task; do not treat the earlier one-gripper reference as the intended strategy or as feasibility evidence.

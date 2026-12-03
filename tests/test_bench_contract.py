@@ -19,7 +19,7 @@ class ContractTests(unittest.TestCase):
         ids={t.id for t in TASKS}
         self.assertFalse(ids & {'IF01','IF02','IF04','IF11','IF16','IF18'})
         self.assertNotIn('IF08',ids)  # superseded by IF40's coin and square hole
-        self.assertEqual(len(ids),15)
+        self.assertEqual(len(ids),14)
 
     def test_policy_instruction_does_not_disclose_condition_or_task_id(self):
         for t in [get_task(i) for i in ('IF09','IF21','IF38','IF40','IF41')]:
