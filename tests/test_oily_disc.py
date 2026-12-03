@@ -246,7 +246,7 @@ class DiscScene(unittest.TestCase):
 
 class DiscReference(unittest.TestCase):
     def test_go_lifts_it_clear_of_the_pocket_before_moving_it(self):
-        from bench.reference import REFERENCES
+        from bench.reference import REFERENCES, DISC_OPEN
         folder, stage, meta = build('control'); self.addCleanup(folder.cleanup)
         d, start = meta['dimensions'], meta['initial']['disc']
         plan = REFERENCES['IF42'][1]()
@@ -254,13 +254,14 @@ class DiscReference(unittest.TestCase):
         rim = d['table_z'] + d['pocket_depth_m']
         for w in bodies:
             if math.dist(w['pos'][:2], d['mat_center']) > 1e-9:
-                self.assertGreater(w['pos'][2], rim + .005)  # lifted, then carried, with its bottom over the rim
-        opened = next(w for w in plan if w['grip'] > 0 and w['frame'] == 'body')
+                if abs(w['pos'][0] - start[0]) > 1e-9:
+                    self.assertGreater(w['pos'][2], rim + .005)  # horizontal carry clears the pocket
+        opened = next(w for w in plan if w['grip'] == DISC_OPEN and w['frame'] == 'body')
         self.assertLess(math.dist(opened['pos'][:2], d['mat_center']), 1e-9)
         self.assertAlmostEqual(opened['pos'][2], d['mat_top_z'] + .001)
 
     def test_the_fingers_close_resting_on_the_rim_and_open_wide_enough(self):
-        from bench.reference import DISC_GRASP_Z, DISC_OPEN, FINGERTIP, REFERENCES
+        from bench.reference import DISC_GRASP_Z, DISC_OPEN, DISC_GRIP, FINGERTIP, REFERENCES
         folder, _, meta = build('control'); self.addCleanup(folder.cleanup)
         d = meta['dimensions']
         rim = d['table_z'] + d['pocket_depth_m']
@@ -268,7 +269,7 @@ class DiscReference(unittest.TestCase):
         self.assertGreater(DISC_GRASP_Z - FINGERTIP, rim - .003)
         self.assertGreater(DISC_OPEN * OPEN, 2 * d['disc_radius_m'] + .01)
         self.assertLess(DISC_OPEN * OPEN / 2 + .006, d['pocket_outer_m'])  # the open fingers land on the plate
-        closes = [w for w in REFERENCES['IF42'][1]() if w['grip'] == 0 and w['frame'] == 'tcp']
+        closes = [w for w in REFERENCES['IF42'][1]() if w['grip'] == DISC_GRIP and w['frame'] == 'tcp']
         self.assertTrue(closes and all(w['contact'] and abs(w['pos'][2] - DISC_GRASP_Z) < 1e-9 for w in closes))
 
     def test_every_hand_pose_is_within_reach(self):

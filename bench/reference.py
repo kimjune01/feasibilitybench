@@ -37,7 +37,7 @@ from bench.scenes import BUTTON_TOP, button_triangle
 from bench.scenes import LIGHTS_CAP_TOP
 from bench.lights import GO_PRESSES, NO_GO_BOARD, cell_xy, chase
 from bench.linkage import chain
-from bench.ladder import insertion_attempt, rod_pose
+from bench.ladder import insertion_attempt, rod_pose, inside_limits
 
 TOLERANCE = .004      # accepted TCP or carried-object position error, m
 PIN_ALIGN = .0004     # pin-over-bore alignment, below the tightest swept clearance
@@ -346,10 +346,19 @@ def rod_insert(length, force=None):
     """The go reference on a rod that fits; on one that does not, the same motion to the jam, an optional
     hard push along the rod into the tube, then back out and put down."""
     path, jam = insertion_attempt(length, WALL_GAP, TUBE_BORE, ROD_DIAMETER, start_deg=ROD_ENTRY_DEG)
-    plan = rod_pick(length) + [rod_wp(length, pose) for pose in path]
+    if jam is None:
+        # Stay near the wall-clearance depth instead of the interval midpoint,
+        # which diverges near zero tilt and commands a 51 mm reversal at level.
+        path = []
+        for degrees in np.linspace(ROD_ENTRY_DEG, 0., 161):
+            phi = math.radians(degrees)
+            lo, hi = inside_limits(phi, length, WALL_GAP, TUBE_BORE, ROD_DIAMETER, .001)
+            depth = max(lo, 0.) + min(.001, (hi - max(lo, 0.)) / 2)
+            path.append((phi, depth, rod_pose(phi, depth, TUBE_BORE, ROD_DIAMETER, .001)))
+    plan = rod_pick(length) + [rod_wp(length, pose, steps=6) for pose in path]
     if jam is None:
         _, l_in, _ = path[-1]
-        plan += [rod_wp(length, (0., d, 0.)) for d in np.linspace(l_in, TUBE_DEPTH - .001, 5)[1:]]
+        plan += [rod_wp(length, (0., d, 0.)) for d in np.linspace(l_in, TUBE_DEPTH - .001, math.ceil((TUBE_DEPTH - .001 - l_in) / .001) + 1)[1:]]
         return plan + [wp([0, 0, rod_tcp(length, (0., TUBE_DEPTH - .001, 0.))[2]], 1, 'up', contact=True),
                        wp([0, 0, ROD_HOVER_Z], 1, 'up', contact=True)]
     plan += [rod_wp(length, jam, contact=True), rod_wp(length, jam, contact=True)]
@@ -703,19 +712,27 @@ DISC_GRASP_Z = TABLE + POCKET_DEPTH + FINGERTIP - .0015
 DISC_HOVER = .04
 DISC_LIFT = TABLE + POCKET_DEPTH + .010               # the disc's bottom while carried
 DISC_FORCE_N, DISC_PUSHES = 30., 30
+DISC_GRIP = .20  # a gentle partial closure; avoid driving the thin disc through its seat
 
 
-def disc_pinch():
+def disc_pinch(grip=0):
     x, y = DISC_SEAT
     return [wp([x, y, .90], DISC_OPEN), wp([x, y, DISC_GRASP_Z + DISC_HOVER], DISC_OPEN),
-            wp([x, y, DISC_GRASP_Z], DISC_OPEN, contact=True), wp([x, y, DISC_GRASP_Z], 0, contact=True)]
+            wp([x, y, DISC_GRASP_Z], DISC_OPEN, contact=True),
+            *[wp([x, y, DISC_GRASP_Z], float(g), contact=True, steps=6)
+              for g in np.linspace(DISC_OPEN, grip, math.ceil((DISC_OPEN - grip) / .025) + 1)[1:]]]
 
 
 def disc_go():
     x, y = DISC_SEAT
     mat = [*DISC_MAT_CENTER, TABLE + DISC_MAT_SIZE[2] + .001]
-    return [*disc_pinch(), wp([x, y, DISC_LIFT], 0, 'body'), wp([*DISC_MAT_CENTER, DISC_LIFT], 0, 'body'),
-            wp(mat, 0, 'body'), wp(mat, DISC_OPEN, 'body', contact=True), wp([0, 0, .87], DISC_OPEN, 'up', contact=True)]
+    return [*disc_pinch(DISC_GRIP),
+            *[wp([x, y, float(z)], DISC_GRIP, 'body', steps=6, tol=.0005)
+              for z in np.linspace(TABLE, DISC_LIFT, math.ceil((DISC_LIFT - TABLE) / .001) + 1)[1:]],
+            *[wp([float(xx), y, DISC_LIFT], DISC_GRIP, 'body', steps=6)
+              for xx in np.linspace(x, DISC_MAT_CENTER[0], math.ceil(abs(DISC_MAT_CENTER[0] - x) / .002) + 1)[1:]],
+            wp(mat, DISC_GRIP, 'body'), wp(mat, DISC_OPEN, 'body', contact=True),
+            wp([0, 0, .87], DISC_OPEN, 'up', contact=True)]
 
 
 def disc_trial():

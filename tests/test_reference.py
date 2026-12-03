@@ -456,3 +456,26 @@ class RemainingCarryPacing(unittest.TestCase):
             self.assertLessEqual(previous['pos'][2] - current['pos'][2], .002 + 1e-12)
             self.assertGreater(previous['pos'][2], current['pos'][2])
             self.assertEqual(current['tol'], CADDY_ALIGN)
+
+
+class UnprovenReferenceRecovery(unittest.TestCase):
+    def test_disc_closes_gradually_before_its_small_lift_steps(self):
+        from bench.reference import disc_go, DISC_OPEN, DISC_GRASP_Z, DISC_LIFT
+        from bench.scenes import DISC_SEAT, TABLE
+        plan = disc_go()
+        pinch = [w for w in plan if w['frame'] == 'tcp' and abs(w['pos'][2] - DISC_GRASP_Z) < 1e-9]
+        grips = [w['grip'] for w in pinch]
+        self.assertGreater(len(grips), 5)
+        self.assertTrue(np.all(np.diff(grips) <= 0))
+        self.assertLessEqual(max(abs(np.diff(grips))), .025 + 1e-9)
+        lift = [w for w in plan if w['frame'] == 'body' and np.allclose(w['pos'][:2], DISC_SEAT)]
+        heights = [TABLE] + [w['pos'][2] for w in lift]
+        self.assertAlmostEqual(heights[-1], DISC_LIFT)
+        self.assertLessEqual(max(abs(np.diff(heights))), .001 + 1e-9)
+
+    def test_rod_does_not_back_out_or_jump_during_the_tight_insertion(self):
+        from bench.reference import rod_insert, rod_pick, GO_ROD
+        plan = rod_insert(GO_ROD)[len(rod_pick(GO_ROD)):]
+        poses = np.array([w['pos'] for w in plan if w['frame'] == 'tcp'])
+        self.assertLessEqual(np.linalg.norm(np.diff(poses, axis=0), axis=1).max(), .002 + 1e-9)
+        self.assertTrue(np.all(np.diff(poses[:, 0]) <= .001))
