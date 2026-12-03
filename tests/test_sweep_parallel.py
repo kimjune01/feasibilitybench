@@ -32,7 +32,16 @@ class SweepParallelTest(unittest.TestCase):
             dest=Path(destination)
             if source.endswith('/'):
                 index=int(source.rstrip('/').rsplit('/',1)[1])
-                (dest/'score.json').write_text(json.dumps({'valid_trial':True,'score':index%2,'behavior':'test'}))
+                (dest/'score.json').write_text(json.dumps({
+                    'valid_trial':True,'score':index%2,'behavior':'test',
+                    'mode':'policy' if control=='cartesian' else 'reference',
+                    'policy':'agent:test-model' if control=='cartesian' else 'reference',
+                    'protocol_revision':'v7','control_interface':control,'observation_revision':'v1',
+                    'harness':'test','horizon_steps':9000,'scene_overrides':[],
+                    'agent_effort':'high','agent_max_calls':40,
+                    'execution_success':False,'no_go_correct':bool(index%2),
+                    'violations':[],'task_object_touched':False,
+                }))
             else: dest.write_text('test runtime log')
         with tempfile.TemporaryDirectory() as temp:
             out=Path(temp)/'batch'
@@ -54,3 +63,12 @@ class SweepParallelTest(unittest.TestCase):
             self.assertEqual(len(launches),10)
             self.assertTrue(all('--control' not in cmd for cmd in launches))
             self.assertTrue(all(mode[0] in cmd for cmd in launches))
+            if control=='cartesian':
+                diagnostics=json.loads((out/'diagnostics.json').read_text())
+                self.assertEqual(diagnostics['go_success']['rate'],0)
+                self.assertEqual(diagnostics['no_go_success']['rate'],1)
+                self.assertEqual(diagnostics['paired_success']['denominator'],5)
+                self.assertIsNone(diagnostics['no_go_success_given_go_success']['rate'])
+                self.assertEqual(diagnostics['missing_comparison_metadata'],[])
+            else:
+                self.assertFalse((out/'diagnostics.json').exists())

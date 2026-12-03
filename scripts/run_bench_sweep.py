@@ -18,6 +18,7 @@ from bench.catalog import TASKS,ADDITIONAL_TASKS
 from bench.protocol import prepare_output
 from bench.relay import collect_evidence,process_alive,run_ssh
 from bench.parallel import HostSlots,parallel_results,trial_items
+from bench.evaluation import summarize_trials
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--host',required=True,action='append',help='repeat for multiple configured GPU hosts');p.add_argument('--output',type=Path,required=True)
@@ -58,6 +59,7 @@ if any(t not in known for t in ids) or len(ids)!=len(set(ids)):raise ValueError(
 source=Path(__file__).resolve().parents[1]
 files=list((source/'bench').glob('*.py'))+[source/'screw_scene.py',source/'scripts/run_bench_trial.py']
 local_hashes={str(x.relative_to(source)):hashlib.sha256(x.read_bytes()).hexdigest() for x in files}
+source_fingerprint=hashlib.sha256(json.dumps(local_hashes,sort_keys=True).encode()).hexdigest()
 atomic(out/'source-hashes.json',local_hashes)
 # Record what the GPU host will actually execute; refuse to run a revision that differs.
 all_hashes={}
@@ -110,7 +112,7 @@ def run_on_host(host,item):
         raise RuntimeError(tid+': invalid trial: '+str(report.get('error')))
     print(json.dumps({'task_id':tid,'behavior':report.get('behavior'),'valid':report.get('valid_trial'),
                       'error':report.get('error')}),flush=True)
-    return {**report,'task_id':tid,'condition':condition,'host':host}
+    return {**report,'task_id':tid,'condition':condition,'host':host,'source_fingerprint':source_fingerprint}
 
 def run_trial(item):
     with slots.claim() as host:
@@ -122,3 +124,5 @@ for report in parallel_results(run_trial,enumerate(items),jobs=a.jobs):
     results.append(report)
     results.sort(key=lambda r:items.index((r['task_id'],r['condition'])))
     atomic(out/'summary.json',results)
+    if a.agent_model:
+        atomic(out/'diagnostics.json',summarize_trials(results))

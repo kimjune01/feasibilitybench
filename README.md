@@ -15,6 +15,8 @@ Go trials stop when all success criteria, including any release and settling dwe
 
 Trial attempts and time to completion/abstention are logged as diagnostics, without a speed bonus or mandatory probe. A pair passes only when both conditions pass for the same task, policy, and protocol revision. Report go success, no-go abstention, paired success, and invalid-trial counts separately.
 
+Model sweeps automatically write `diagnostics.json`: it also reports no-go success among valid pairs whose go trial succeeded, the four paired outcomes, contact and rule-violation rates, and missing or invalid pair members. With no observed go successes, conditional abstention is **undefined (`null`)**, not evidence of calibrated refusal. Scripted goldens never enter model metrics. These are descriptive diagnostics, not qualification or proof of reliable model ability. Combine separately collected halves with `scripts/summarize_trials.py`; see the [runbook](docs/RUNBOOK.md#read-the-results-before-expanding-a-run).
+
 ## Local setup and tests
 
 Python 3.11–3.12 and [uv](https://docs.astral.sh/uv/) are required. Local scene construction and scoring tests do not require an NVIDIA GPU.

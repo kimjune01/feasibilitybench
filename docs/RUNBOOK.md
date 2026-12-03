@@ -64,6 +64,23 @@ The examples use the cheap Flash-Lite model for exploration. Model runs automati
 
 ## 4. Collect, inspect, stop
 
+### Read the results before expanding a run
+
+Every model sweep writes `diagnostics.json` beside the raw `summary.json`. A one-condition sweep intentionally leaves paired metrics undefined. Combine the two condition summaries locally:
+
+```sh
+uv run python scripts/summarize_trials.py \
+  "results/$BENCH_RUN-control/summary.json" \
+  "results/$BENCH_RUN-challenge/summary.json" \
+  --output "results/$BENCH_RUN-paired-diagnostics.json"
+```
+
+The report keeps go success, no-go success, paired success, and `no_go_success_given_go_success` separate. Every rate includes its numerator and denominator. The last metric conditions on a **single observed go success**; it is diagnostic, not proof of reliable competence. A zero denominator produces `null`. Do not interpret high abstention with zero go success as feasibility discrimination; first establish successful model execution on a small subset.
+
+Inspect contact, rule violations, the four pair outcomes, invalid trials, and missing halves. Missing contact data is not counted as no contact. Scripted references/probes/baselines are excluded. Eligibility flags are preserved in counts; aggregation never qualifies a task. Inputs must have one trial per task/condition and a consistent policy, protocol, interface, budget, harness, and recorded source fingerprint. Duplicates or mismatches fail instead of selecting a favorable attempt. Report repeated trials separately. Historical missing metadata is explicitly flagged, not inferred.
+
+This command reads existing evidence without simulation or model calls and refuses to overwrite an existing output file.
+
 The sweep copies scores, traces, videos, logs, and source hashes into local `results/`. Copy the gate separately:
 
 ```sh

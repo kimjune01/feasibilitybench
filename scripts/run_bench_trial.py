@@ -41,6 +41,8 @@ app = AppLauncher(a).app
 policy_name = ('agent:' + a.agent_model if a.agent_model else 'probe:' + a.probe if a.probe
                else 'reference' if a.reference else 'baseline')
 labels = {'mode': 'policy' if a.agent_model else policy_name, 'policy': policy_name,
+          'agent_effort': a.agent_effort if a.agent_model else None,
+          'agent_max_calls': a.agent_max_calls if a.agent_model else None,
           'scene_overrides': a.scene, 'control_interface': 'cartesian' if a.agent_model else 'joint',
           'observation_revision': 'overview-cartesian-v1' if a.agent_model else 'three-cameras-v1', **eligibility}
 
