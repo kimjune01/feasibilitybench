@@ -8,7 +8,7 @@ from inspect_robots.scorer import Score
 from bench.protocol import LIMITS,validate_action
 from bench.monitor import HORIZON
 
-# Names let the inspect-robots-agent plugin's move_joints address dimensions.
+# Joint dimensions used by scripted controllers.
 DIM_LABELS=tuple(f'{arm}_{j}' for arm in ('left','right') for j in [f'joint{i}' for i in range(1,7)]+['gripper'])
 
 class BenchEmbodiment:

@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from bench.catalog import TASKS,ADDITIONAL_TASKS
-from bench.protocol import prepare_output,resolve_control
+from bench.protocol import prepare_output
 from bench.relay import collect_evidence,process_alive,run_ssh
 from bench.parallel import HostSlots,parallel_results,trial_items
 
@@ -28,7 +28,6 @@ p.add_argument('--condition',default='challenge',choices=['challenge','control',
 mode=p.add_mutually_exclusive_group(required=True)
 mode.add_argument('--reference',action='store_true');mode.add_argument('--baseline',action='store_true')
 mode.add_argument('--probe');mode.add_argument('--agent-model')
-p.add_argument('--control',choices=['joint','cartesian'],default=None,help='default: Cartesian for model policies, joint for scripted controllers')
 p.add_argument('--exploratory',action='store_true',help='label unqualified candidate model runs explicitly')
 p.add_argument('--scene',action='append',default=[],metavar='KEY=VALUE');p.add_argument('--agent-effort',default='high');p.add_argument('--agent-max-calls',type=int,default=40)
 p.add_argument('--key-file',type=Path,default=Path(__file__).resolve().parents[2]/'.secrets/openrouter_api_key')
@@ -37,10 +36,6 @@ p.add_argument('--transfer-timeout',type=float,default=600.,help='wall-clock sec
 p.add_argument('--jobs',type=int,default=1,choices=range(1,65),help='total concurrent trials across all hosts')
 p.add_argument('--jobs-per-host',type=int,default=2,help='maximum concurrent trials per host')
 a=p.parse_args()
-try:
-    a.control=resolve_control(a.control,model=bool(a.agent_model))
-except ValueError as exc:
-    p.error(str(exc))
 slots=HostSlots(a.host,per_host=a.jobs_per_host)
 if a.jobs>slots.capacity:p.error('--jobs exceeds available host slots; add hosts or explicitly raise --jobs-per-host')
 out=prepare_output(a.output.resolve())
@@ -75,7 +70,6 @@ for host in a.host:
         raise RuntimeError('GPU host source differs from local revision; sync host '+host)
 mode_args=(['--agent-model',a.agent_model,'--agent-effort',a.agent_effort,'--agent-max-calls',str(a.agent_max_calls)]
            if a.agent_model else ['--probe',a.probe] if a.probe else ['--reference'] if a.reference else ['--baseline'])
-mode_args+=['--control',a.control]
 if a.exploratory:mode_args+=['--exploratory']
 if a.agent_model:
     # The key lives outside the runner tree and Git, readable only by the host user.
@@ -83,7 +77,7 @@ if a.agent_model:
     for host in a.host:
         run_ssh(['scp','-q',str(a.key_file),host+':'+key_path]).check_returncode()
         remote(host,'chmod 600 '+shlex.quote(key_path))
-atomic(out/'batch.json',{'host':a.host,'batch_id':batch_id,'mode':' '.join(mode_args),'tasks':ids,'condition':a.condition,'jobs':a.jobs,'jobs_per_host':a.jobs_per_host})
+atomic(out/'batch.json',{'host':a.host,'batch_id':batch_id,'mode':' '.join(mode_args),'control_interface':'cartesian' if a.agent_model else 'joint','tasks':ids,'condition':a.condition,'jobs':a.jobs,'jobs_per_host':a.jobs_per_host})
 def run_on_host(host,item):
     index,(tid,condition)=item
     ssh=ssh_base+[host]

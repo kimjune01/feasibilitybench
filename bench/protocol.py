@@ -39,14 +39,3 @@ def validate_action(command,current,remaining=300):
 def policy_instruction(task):
     """Everything a policy is told in words: identical for a task's go and no-go scenes."""
     return task.instruction+' Workspace rules: '+RULES+(' '+task.rules if task.rules else '')+' '+EMBODIMENT
-
-
-def resolve_control(control=None, *, model):
-    """Model policies use Cartesian control; scripted controllers emit joint targets."""
-    if control is None:
-        return 'cartesian' if model else 'joint'
-    if control not in ('joint', 'cartesian'):
-        raise ValueError('Unknown control interface: '+str(control))
-    if control == 'cartesian' and not model:
-        raise ValueError('Scripted controllers require joint control')
-    return control

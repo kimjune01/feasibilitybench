@@ -49,7 +49,7 @@ uv run python scripts/run_bench_sweep.py --host your-gpu-host --tasks IF09 \
   --condition challenge --probe trial --output results/no-go-NEW
 ```
 
-Model runs default to Cartesian `move_to` control with an overview camera and hand-pose feedback. Use `--control joint` to reproduce the earlier joint-only interface; scripted references keep joint control automatically.
+Model runs use Cartesian `move_to` control with an overview camera and hand-pose feedback. Scripted references use joint control internally.
 
 For model runs, replace `--reference` or `--probe trial` with `--agent-model MODEL_ID --key-file /path/to/openrouter_api_key`. The key file stays outside the repository and is copied to the GPU host with mode 0600. Run each condition separately. Model calls and GPU use incur charges; stop the GPU host after collecting results.
 
