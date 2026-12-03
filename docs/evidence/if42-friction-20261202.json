@@ -1,0 +1,50 @@
+{
+  "source_revision": "ecdc1c1fe71006a05dd668016dc816c4f642fb96",
+  "analysis_revision": "4948f82d2fe52c73bb8fe5c1647a93bdaa6e7b1f",
+  "replay_source": "golden-retry3-20261202/disc-v2/tasks/IF42/states.jsonl",
+  "replay_sha256": "4233a037946301f41ea904a8e6411e66902b92d6ed4803a347e73b9a2a440b0e",
+  "remote_source_verified": true,
+  "benchmark_eligible": false,
+  "variants": [
+    {
+      "variant": "baseline",
+      "steps": 522,
+      "bilateral_steps": 37,
+      "origin_rise_mm": 0.0,
+      "max_lowest_point_above_floor_mm": -0.004360442505624285,
+      "clear_of_pocket_steps": 0,
+      "tilt_at_highest_origin_deg": 0.015982100015995298,
+      "violations": []
+    },
+    {
+      "variant": "high-friction",
+      "steps": 522,
+      "bilateral_steps": 36,
+      "origin_rise_mm": 3.4096837043762207,
+      "max_lowest_point_above_floor_mm": 0.19531188660071308,
+      "clear_of_pocket_steps": 0,
+      "tilt_at_highest_origin_deg": 16.964310712650263,
+      "violations": []
+    },
+    {
+      "variant": "small-offset",
+      "steps": 522,
+      "bilateral_steps": 36,
+      "origin_rise_mm": 0.0,
+      "max_lowest_point_above_floor_mm": 4.8096234883665545e-05,
+      "clear_of_pocket_steps": 0,
+      "tilt_at_highest_origin_deg": 0.0014855553496409585,
+      "violations": []
+    },
+    {
+      "variant": "oily",
+      "steps": 522,
+      "bilateral_steps": 38,
+      "origin_rise_mm": 0.0,
+      "max_lowest_point_above_floor_mm": -0.004360442505624285,
+      "clear_of_pocket_steps": 0,
+      "tilt_at_highest_origin_deg": 0.015982100015995298,
+      "violations": []
+    }
+  ]
+}

@@ -148,3 +148,5 @@ An exhausted scripted reference now gets five simulated seconds to settle, then 
 
 
 Carried-object reference waypoints now require the object itself to track the target. If a grasp fails, inspect the first lost contact or failed lift rather than chasing the object with later IK commands. For tight fixtures, include cameras, mounts and finger edges in clearance checks. IF30's retained reference uses repeated short regrasp/carry motions; a clear object-only path was insufficient. See the [follow-up results](GOLDEN_REPAIRS.md#follow-up-if30-proved-if42-and-if46-still-unproven).
+
+For IF42 friction/contact debugging, use the [fixed-replay diagnostic](IF42_DIAGNOSTIC.md). Record simultaneous finger contacts and the disc's lowest edge; origin height alone can mistake tipping for lifting. Diagnostic material/contact variants do not qualify as goldens.
