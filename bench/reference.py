@@ -937,7 +937,7 @@ def lights_presses(cells):
 # plunger's stroke, holds, then backs off along the same line. The other arm stays at its ready pose.
 SWING_RUN, SWING_FOLLOW, SWING_LEAD = .25, .04, .20  # s before the strike, after it (the hand meets the sleeve's
 # rim at .016), and the targets' lead
-SEESAW_REFERENCE_STRIKE = {'side': 'right', 'grip': 0.6, 'q': [0.9565461035912489, 1.928656283383385, 1.7910280831319252, -1.3119552215617154, -0.08537002816359532, -1.4285390047973627], 'qdot': [-0.0, 1.0, -1.0, 1.0, 1.0, -1.0]}
+SEESAW_REFERENCE_STRIKE = {'side': 'right', 'grip': 0.6, 'free_follow_s': 0.015, 'q': [1.0852291423091844, 1.7737323171869706, 1.569642590175877, -1.0970757350238742, 0.2046389908243508, -1.6115450054822336], 'qdot': [-0.0, 1.0, -1.0, -1.0, -1.0, 1.0]}
 SWING_HOLD_STEPS = 20
 
 
