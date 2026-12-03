@@ -497,3 +497,20 @@ class SeesawImpactRecovery(unittest.TestCase):
         q, qd = np.array(s['q']), np.array(s['qdot'])
         moving = abs(qd) > 0
         self.assertTrue(np.all((np.array(targets[-1]) - q)[moving] / qd[moving] >= SWING_LEAD))
+
+class CarriedBodyTracking(unittest.TestCase):
+    def test_moving_the_hand_without_the_object_does_not_accept_a_body_waypoint(self):
+        from bench.reference import wp, CORRECTIONS
+        runtime = FakeRuntime(export_model(ROBOT), 'IF42', sag=0, held='disc')
+        from bench.kinematics import solve_ik, top_down
+        runtime.joints[7:13] = solve_ik(runtime.robot_model, [.48, -.05, .80], top_down(np.pi / 2), runtime.joints[7:13], side='right')['joints']
+        fixed = {'disc': {'pos': runtime.tcp().tolist()}}
+        runtime.body_states = lambda: fixed
+        controller = ReferenceController(runtime)
+        controller.plan = [wp((runtime.tcp() + [0, 0, .01]).tolist(), .1, 'body')]
+        with self.assertRaisesRegex(RuntimeError, 'blocked or not tracked'):
+            for _ in range(CORRECTIONS + 3):
+                command = controller.act(runtime.joints)
+                if command['type'] == 'stop':
+                    self.fail('accepted an object lift while the object never moved')
+                runtime.joints = command['targets']

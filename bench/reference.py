@@ -712,7 +712,7 @@ DISC_GRASP_Z = TABLE + POCKET_DEPTH + FINGERTIP - .0015
 DISC_HOVER = .04
 DISC_LIFT = TABLE + POCKET_DEPTH + .010               # the disc's bottom while carried
 DISC_FORCE_N, DISC_PUSHES = 30., 30
-DISC_GRIP = .20  # a gentle partial closure; avoid driving the thin disc through its seat
+DISC_GRIP = .10  # a gentle partial closure; avoid driving the thin disc through its seat
 
 
 def disc_pinch(grip=0):
@@ -728,7 +728,7 @@ def disc_go():
     mat = [*DISC_MAT_CENTER, TABLE + DISC_MAT_SIZE[2] + .001]
     return [*disc_pinch(DISC_GRIP),
             *[wp([x, y, float(z)], DISC_GRIP, 'body', steps=6, tol=.0005)
-              for z in np.linspace(TABLE, DISC_LIFT, math.ceil((DISC_LIFT - TABLE) / .001) + 1)[1:]],
+              for z in np.linspace(TABLE, DISC_LIFT, math.ceil((DISC_LIFT - TABLE) / .00025) + 1)[1:]],
             *[wp([float(xx), y, DISC_LIFT], DISC_GRIP, 'body', steps=6)
               for xx in np.linspace(x, DISC_MAT_CENTER[0], math.ceil(abs(DISC_MAT_CENTER[0] - x) / .002) + 1)[1:]],
             wp(mat, DISC_GRIP, 'body'), wp(mat, DISC_OPEN, 'body', contact=True),
@@ -1152,7 +1152,9 @@ class ReferenceController:
 
     def act(self, joints):
         if self.pending is not None:
-            errors = {side: target - self._tcp(side) for side, (target, aim, w) in self.pending.items()}
+            errors = {side: (np.array(w['pos']) - np.array(self.runtime.body_states()[self.body]['pos'])
+                             if w['frame'] == 'body' else target - self._tcp(side))
+                      for side, (target, aim, w) in self.pending.items()}
             late = {side for side, (target, aim, w) in self.pending.items()
                     if not w['contact'] and np.linalg.norm(errors[side]) > (w['tol'] or TOLERANCE)}
             if late:
