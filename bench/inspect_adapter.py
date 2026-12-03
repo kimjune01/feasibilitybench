@@ -12,8 +12,8 @@ from bench.monitor import HORIZON
 DIM_LABELS=tuple(f'{arm}_{j}' for arm in ('left','right') for j in [f'joint{i}' for i in range(1,7)]+['gripper'])
 
 class BenchEmbodiment:
-    def __init__(self,runtime,horizon=HORIZON):
-        self.runtime=runtime;self.horizon=horizon;self.instruction=None
+    def __init__(self,runtime,horizon=HORIZON,*,reference=False):
+        self.runtime=runtime;self.horizon=horizon;self.instruction=None;self.reference=reference
         self.info=EmbodimentInfo(name='feasibilitybench-yam-arena',
             action_space=Box(shape=(14,),low=np.array([x[0] for x in LIMITS]),high=np.array([x[1] for x in LIMITS]),
                             semantics=ActionSemantics(control_mode='joint_pos',gripper='continuous',dim_labels=DIM_LABELS)),
@@ -37,7 +37,7 @@ class BenchEmbodiment:
         raw=self.runtime.step(cmd['targets'])
         if action.meta.get('request_stop'):
             # Inspect scores immediately after this action, so include all verification evidence.
-            finish_window(self.runtime)
+            finish_window(self.runtime,reference=self.reference)
             raw=self.runtime.observe()
         done=self.runtime.steps>=self.runtime.window_end()
         report=self.runtime.score() if done else {}
@@ -70,9 +70,16 @@ class StopTracking:
         return chunk
 
 
-def finish_window(runtime):
-    """A policy stop ends the Inspect rollout early; hold measured joints through the scored window."""
+def finish_window(runtime,*,reference=False):
+    """Hold through scoring; reject an exhausted reference after five seconds of settling.
+
+    This cap applies only to privileged reference stops. Model and probe scoring
+    keep their full verification window, including timely no-go settling.
+    """
+    reference_end=runtime.steps+150
     while runtime.steps<runtime.window_end():
+        if reference and runtime.steps>=reference_end:
+            raise RuntimeError('Reference plan finished without physical completion after five seconds of settling')
         runtime.step(list(runtime.observe()['joints']))
 
 

@@ -67,7 +67,7 @@ try:
         from bench.cartesian_adapter import CartesianEmbodiment
         embodiment = CartesianEmbodiment(runtime, HORIZON)
     else:
-        embodiment = BenchEmbodiment(runtime, HORIZON)
+        embodiment = BenchEmbodiment(runtime, HORIZON, reference=a.reference)
     if a.agent_model:
         from inspect_robots.registry import resolve
         inner = resolve('policy', 'agent', model=a.agent_model, effort=a.agent_effort,
@@ -84,7 +84,7 @@ try:
                             store_frames=False, fail_on_error=True, environment_revision='feasibilitybench-paired-pilot-v7')
         error = log.error if log.status == 'error' else None
         if error is None:
-            finish_window(runtime)
+            finish_window(runtime, reference=a.reference)
     report = {**runtime.score(error), **labels, 'inspect_status': log.status, 'inspect_metrics': log.results.metrics}
     runtime.close()
     runtime = None

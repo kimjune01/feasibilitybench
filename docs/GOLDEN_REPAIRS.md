@@ -23,3 +23,16 @@ This follows [interface-driven code scavenging](https://www.june.kim/interface-d
 - **Kill condition:** Any carry increment exceeds 2 mm, changes the closed-grip command, or fails to reach an original route endpoint.
 
 The GPU retry is the acceptance test for physical success. Its result will be recorded before claiming this repair produces a golden.
+
+## Exhausted references: bounded failure, not a stationary five-minute wait
+
+**Live failure.** IF10 and IF17 finish their reference plans without satisfying placement, then continue holding still past 2,000 physics steps on current `main`. Their videos and traces remain under the same baseline batch. The model's full scoring window is appropriate for model evaluation; it is not useful for deciding whether an exhausted reference can supply a golden. A wall-clock kill would lose a normal error report, so it is not an equivalent replacement.
+
+**Matching contract.** RLBench's `Scene.get_demo` finishes its waypoint path, allows a bounded settling wait, then raises `DemoError` if success is still false ([source, lines 433–451](https://github.com/stepjam/RLBench/blob/02720bba4c73fe02eb75df946b8791b806028a9d/rlbench/backend/scene.py#L433)). This inspires the failure behavior only; no RLBench expression or planner is copied under its custom license.
+
+**Local boundary.** `finish_window(..., reference=True)` allows five simulated seconds after an explicit reference stop. It raises a reference failure if physical completion has not occurred. The runner enables this flag only for `--reference`. Models, probes and idle baselines retain their existing scoring windows. A failed reference remains ineligible as a golden; this does not turn an unfinished run into a valid model score.
+
+- **Claim:** Reference failure is bounded while model scoring is unchanged.
+- **Roots:** `bench/inspect_adapter.py::finish_window`, `scripts/run_bench_trial.py`, `tests/test_bench_inspect.py::ReferenceFinishTests`.
+- **Check:** `uv run --extra scene-authoring --extra geometry-checks python -m unittest tests.test_bench_inspect tests.test_cartesian_adapter tests.test_monitor` (40 tests, two optional-agent skips).
+- **Kill condition:** An unsuccessful stopped reference runs beyond 150 additional steps; a success inside that window is discarded; or a model stops before its original scoring window ends.

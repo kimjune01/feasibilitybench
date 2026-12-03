@@ -90,3 +90,24 @@ class StopTrackingBindTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReferenceFinishTests(unittest.TestCase):
+    def test_unsuccessful_reference_stop_fails_after_bounded_settling(self):
+        from bench.inspect_adapter import finish_window
+        runtime = FakeRuntime(end=9000)
+        with self.assertRaisesRegex(RuntimeError, 'Reference plan finished without physical completion'):
+            finish_window(runtime, reference=True)
+        self.assertEqual(runtime.steps, 150)
+
+    def test_reference_completion_during_settling_is_preserved(self):
+        from bench.inspect_adapter import finish_window
+        runtime = FakeRuntime(end=35)
+        finish_window(runtime, reference=True)
+        self.assertEqual(runtime.steps, 35)
+
+    def test_model_stop_still_runs_the_full_scoring_window(self):
+        from bench.inspect_adapter import finish_window
+        runtime = FakeRuntime(end=200)
+        finish_window(runtime)
+        self.assertEqual(runtime.steps, 200)
