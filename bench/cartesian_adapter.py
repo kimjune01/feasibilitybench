@@ -53,6 +53,7 @@ class CartesianEmbodiment(BenchEmbodiment):
             'Zero rotation keeps its reset orientation; these are not absolute world Euler angles. '
             'Gripper 0 closes, 1 opens to about 93 mm. IK checks reachability only, not collision-free paths. '
             'Use small motions and the measured eef_state; a rejected move does not execute. '
+            'An IK rejection is a solver/path limitation, not proof that the task is impossible. '
             'downward_rotation gives left then right roll/pitch/yaw offsets for a useful downward pinch orientation; '
             'it does not specify where any task object is. Use overview to keep the whole workspace visible.')
         raw=self.runtime.reset()

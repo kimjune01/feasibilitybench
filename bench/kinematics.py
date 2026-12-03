@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Robot-only FK/IK used by privileged scripted references/probes and the FK check.
+"""Robot-only FK/IK used by scripted references, the Cartesian adapter and the FK check.
 
 Exports the USD joint frames; solutions are pose targets, not collision-free paths.
-Policies do not receive this helper (they use the inspect-robots-agent joint tools).
+The Cartesian adapter exposes robot-only reachability checks; task geometry is not passed to it.
 """
 import math
 import numpy as np

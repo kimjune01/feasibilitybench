@@ -119,3 +119,11 @@ Every host is checked against the local source hashes before any trial starts. H
 Use `--exploratory` to run a model on candidate tasks without waiting for full scripted qualification. Results retain their diagnostic score but are explicitly ineligible for the qualified benchmark aggregate. Keep simulator faults, rule violations, false completion claims, and refusals separate; retain images and traces that contradict expectations. Fix runtime bugs, recording the revision and retry, rather than adjusting scene geometry to obtain a desired result.
 
 The 16 candidate IDs are `IF06,IF07,IF10,IF14,IF17,IF24,IF25,IF28,IF29,IF30,IF42,IF43,IF44,IF45,IF46,IF47`. With `--condition both`, these produce 32 episodes. Twenty concurrent episodes require ten two-slot hosts. Check model credit separately from compute credit and stop all newly started hosts when collection finishes.
+
+## Cartesian policy interface
+
+Pass `--control cartesian` to the sweep or trial runner for the opt-in `overview-cartesian-v1` interface. The agent receives four views (including the overview), measured joint and end-effector state, and a robot-only downward-grasp orientation hint. Inspect Robots generates `move_to`; unnamed dimensions follow the pinned agent plugin's behavior. Both arms use the same world XYZ frame. Roll/pitch/yaw are start-relative rotation offsets, not absolute world Euler angles.
+
+IK prechecks each interpolated path before execution and reports unreachable paths or joint-rate/branch discontinuities to the agent. It does not plan collision-free paths or infer task feasibility; local IK failure is not an impossibility certificate. Physical limits, contact checks and scoring still apply. Old joint runs remain the default for reproducibility; the pair scorer rejects mixed control/observation revisions.
+
+The GPU diagnostic `scripts/diag_cartesian.py` uses known calibration coordinates, not an LLM. It successfully approached, grasped and lifted the IF09 pin by 9.8 cm. An initial attempt with the wrong wrist yaw was rejected; the corrected orientation is the one used by the working reference. This validates a control path, not success on all tasks or improved model accuracy. Run a small model comparison before scaling again.

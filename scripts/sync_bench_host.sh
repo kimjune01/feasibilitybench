@@ -10,6 +10,6 @@ ssh -T -o BatchMode=yes -o ForwardAgent=no "$bench_host" \
   "mkdir -p $remote_root/runner/scripts $remote_root/runner/vendor/yamlab-assets"
 rsync -az --exclude __pycache__ -e 'ssh -T -o BatchMode=yes -o ForwardAgent=no' \
   bench screw_scene.py "$bench_host:$remote_root/runner/"
-scp -q scripts/run_bench_trial.py scripts/diag_contacts.py "$bench_host:$remote_root/runner/scripts/"
+scp -q scripts/run_bench_trial.py scripts/diag_contacts.py scripts/diag_cartesian.py "$bench_host:$remote_root/runner/scripts/"
 scp -q vendor/yamlab-assets/yam.usd vendor/yamlab-assets/LICENSE \
   "$bench_host:$remote_root/runner/vendor/yamlab-assets/"

@@ -25,7 +25,7 @@ class Runtime:
 
 class CartesianTest(unittest.TestCase):
     def test_rotation_roundtrip(self):
-        for angles in [[.2,-.4,.7],[-1,.8,-2],[0,0,0]]:
+        for angles in [[.2,-.4,.7],[-1,.8,-2],[0,0,0],[.2,np.pi/2,.7],[-.2,-np.pi/2,.7]]:
             np.testing.assert_allclose(euler_matrix(matrix_euler(euler_matrix(angles))),euler_matrix(angles),atol=1e-8)
     def test_overview_pose_and_gripper_are_observable(self):
         a=CartesianEmbodiment(Runtime());o=a.reset(SimpleNamespace(instruction='test'))
