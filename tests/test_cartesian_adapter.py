@@ -61,3 +61,11 @@ class CartesianTest(unittest.TestCase):
         go={'task_id':'IF09','mode':'policy','condition':'control','control_interface':'joint'}
         no={**go,'condition':'challenge','control_interface':'cartesian'}
         with self.assertRaises(ValueError):pair_result(go,no)
+
+    def test_downward_hint_describes_robot_orientation_only(self):
+        from bench.kinematics import top_down
+        a=CartesianEmbodiment(Runtime());o=a.reset(SimpleNamespace(instruction='test'))
+        hint=o.state['downward_rotation']
+        self.assertEqual(hint.shape,(6,))
+        for i in range(2):
+            np.testing.assert_allclose(euler_matrix(hint[3*i:3*i+3])@a.initial_rotations[i],top_down(np.pi/2),atol=1e-8)

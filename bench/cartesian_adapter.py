@@ -6,7 +6,7 @@ import numpy as np
 from inspect_robots.spaces import Box, ActionSemantics, ObservationSpace, CameraSpec, StateSpec, StateField
 from inspect_robots.types import Action, Observation
 from bench.inspect_adapter import BenchEmbodiment
-from bench.kinematics import quaternion_matrix, solve_ik
+from bench.kinematics import quaternion_matrix, solve_ik, top_down
 
 
 def euler_matrix(v):
@@ -16,6 +16,8 @@ def euler_matrix(v):
 
 
 def matrix_euler(r):
+    if np.hypot(r[0,0],r[1,0]) < 1e-7:
+        return np.array([0., np.copysign(np.pi/2,-r[2,0]), np.arctan2(-r[0,1],r[1,1])])
     return np.array([np.arctan2(r[2,1],r[2,2]),np.arcsin(np.clip(-r[2,0],-1,1)),np.arctan2(r[1,0],r[0,0])])
 
 
@@ -30,17 +32,18 @@ class CartesianEmbodiment(BenchEmbodiment):
         super().__init__(runtime,horizon)
         self.initial_rotations=None;self.pending=deque()
         self.labels=tuple(f'{s}_{d}' for s in ('left','right') for d in ('x','y','z','roll','pitch','yaw','gripper'))
-        self.low=np.array([-.5,-1.2,.65,-np.pi,-1.4,-np.pi,0.]*2)
-        self.high=np.array([1.2,1.2,1.8,np.pi,1.4,np.pi,1.]*2)
+        self.low=np.array([-.5,-1.2,.65,-np.pi,-np.pi/2,-np.pi,0.]*2)
+        self.high=np.array([1.2,1.2,1.8,np.pi,np.pi/2,np.pi,1.]*2)
         self.info=replace(self.info,name='feasibilitybench-yam-cartesian-v1',
             action_space=Box(shape=(14,),low=self.low,high=self.high,
                 semantics=ActionSemantics('eef_abs_pose',frame='world',dim_labels=self.labels,
                                           max_step=tuple([.001]*3+[.01]*3+[.02])*2)),
             observation_space=ObservationSpace(
                 cameras=tuple(CameraSpec(n,480,640) for n in ('overview','top_cam','left_cam','right_cam')),
-                state_keys=frozenset({'joint_pos','eef_state'}),
+                state_keys=frozenset({'joint_pos','eef_state','downward_rotation'}),
                 state=StateSpec((StateField('joint_pos',(14,),'rad; grippers normalized'),
-                                 StateField('eef_state',(14,),'world meters; start-relative roll/pitch/yaw radians; gripper 0..1')))))
+                                 StateField('eef_state',(14,),'world meters; start-relative roll/pitch/yaw radians; gripper 0..1'),
+                                 StateField('downward_rotation',(6,),'left then right roll/pitch/yaw offsets for a downward pinch')))))
 
     def reset(self,scene,seed=None):
         self.instruction=scene.instruction+(' Cartesian control: both arms share WORLD coordinates in meters, '
@@ -50,9 +53,11 @@ class CartesianEmbodiment(BenchEmbodiment):
             'Zero rotation keeps its reset orientation; these are not absolute world Euler angles. '
             'Gripper 0 closes, 1 opens to about 93 mm. IK checks reachability only, not collision-free paths. '
             'Use small motions and the measured eef_state; a rejected move does not execute. '
-            'Use overview to keep the whole workspace visible.')
+            'downward_rotation gives left then right roll/pitch/yaw offsets for a useful downward pinch orientation; '
+            'it does not specify where any task object is. Use overview to keep the whole workspace visible.')
         raw=self.runtime.reset()
         self.initial_rotations=[quaternion_matrix(p[3:]) for p in raw['tcp_poses']]
+        self.downward=np.concatenate([matrix_euler(top_down(np.pi/2) @ r.T) for r in self.initial_rotations])
         self.pending.clear()
         return self._observe(raw)
 
@@ -62,7 +67,7 @@ class CartesianEmbodiment(BenchEmbodiment):
             angles=matrix_euler(quaternion_matrix(p[3:]) @ self.initial_rotations[i].T)
             state.extend([*p[:3],*angles,raw['joints'][7*i+6]])
         return Observation(images={n:raw['images'][n].copy() for n in ('overview','top_cam','left_cam','right_cam')},
-            state={'joint_pos':np.array(raw['joints']), 'eef_state':np.array(state)},instruction=self.instruction)
+            state={'joint_pos':np.array(raw['joints']), 'eef_state':np.array(state), 'downward_rotation':self.downward.copy()},instruction=self.instruction)
 
     def pre_check(self,waypoints):
         """Reject unreachable/discontinuous paths before executing any part of a tool call."""
