@@ -355,8 +355,8 @@ def rod_finish_slide(inserted):
     return [wp([0, 0, TUBE_Z], 1, 'up', contact=True),
             wp([0, 0, .90], 1, 'up', contact=True),
             wp([start, TUBE_Y, .90], 0, rot=yaw),
-            wp([start, TUBE_Y, z], 0, contact=True, rot=yaw),
-            *[wp([float(x), TUBE_Y, z], 0, contact=True, rot=yaw, steps=6)
+            wp([start, TUBE_Y, z], 0, 'rod_surface', contact=True, rot=yaw),
+            *[wp([float(x), TUBE_Y, z], 0, 'rod_surface', contact=True, rot=yaw, steps=6)
               for x in np.linspace(start, end, math.ceil((start - end) / .001) + 1)[1:]],
             wp([0, 0, .90], 1, 'up', contact=True)]
 
@@ -1199,13 +1199,15 @@ class ReferenceController:
                             and all(w['frame'] == 'body' and np.allclose(w['pos'][:2], DISC_SEAT)
                                     and w['pos'][2] <= DISC_LIFT for _, _, w in self.pending.values())):
                         self.disc_attempt += 1
+                        print(f'Reference disc grasp retry {self.disc_attempt}: {DISC_GRASPS[self.disc_attempt]}', flush=True)
                         self.plan = [jw(joints[7:13], grip=1, steps=30),
                                      wp([0, 0, .87], 1, 'up', contact=True), *disc_go(self.disc_attempt)]
                         self.index = 0; self.pending = None; self.corrections = 0
                         self.offset = {'left': np.zeros(3), 'right': np.zeros(3)}
                         return self.act(joints)
                     worst = max(np.linalg.norm(errors[side]) for side in late)
-                    raise RuntimeError(f'Reference waypoint blocked or not tracked; TCP error {worst:.4f} m')
+                    label = 'object' if any(w['frame'] == 'body' for _, _, w in self.pending.values()) else 'TCP'
+                    raise RuntimeError(f'Reference waypoint blocked or not tracked; {label} error {worst:.4f} m')
                 for side in late:
                     target, aim, w = self.pending[side]
                     self.pending[side] = (target, aim + errors[side], w)
@@ -1229,6 +1231,14 @@ class ReferenceController:
             target = tcp.copy() if w['frame'] == 'joints' else np.array(w['pos'], dtype=float)
             if w['frame'] == 'body':
                 target = target - (np.array(self.runtime.body_states()[self.body]['pos']) - tcp)
+            elif w['frame'] == 'rod_surface':
+                body = self.runtime.body_states()['rod']
+                center = np.array(body['pos']); qw, qx, qy, qz = body['quat']
+                axis = np.array([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz),
+                                 2 * (qx * qz - qw * qy)])
+                if abs(axis[0]) < .9:
+                    raise RuntimeError('Reference rod slide requires the rod to remain aligned with the tube')
+                target[2] = center[2] + (target[0] - center[0]) * axis[2] / axis[0] + ROD_DIAMETER / 2 + FINGERTIP - .0015
             elif w['frame'] == 'up':
                 target = np.array([tcp[0], tcp[1], target[2]])
             elif w['frame'] == 'back':  # away from the part along this arm's last push

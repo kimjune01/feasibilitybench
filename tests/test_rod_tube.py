@@ -211,7 +211,7 @@ class RodReference(unittest.TestCase):
         release = next(i for i, w in enumerate(plan) if w['grip'] == 1 and i > 2)
         last = plan[release - 1]
         self.assertAlmostEqual(last['pos'][2], TUBE_Z)
-        slide = [w for w in plan[release + 1:] if w['frame'] == 'tcp' and w['contact']]
+        slide = [w for w in plan[release + 1:] if w['frame'] == 'rod_surface' and w['contact']]
         inserted = TUBE_MOUTH_X + GO_ROD - ROD_HOLD - last['pos'][0]
         self.assertAlmostEqual(slide[0]['pos'][0] - slide[-1]['pos'][0], TUBE_DEPTH - .001 - inserted)
         self.assertGreater(plan[-1]['pos'][2], .85)
@@ -267,7 +267,7 @@ class RodSlideRecovery(unittest.TestCase):
         folder, _, meta = build('control'); self.addCleanup(folder.cleanup)
         q = [.02, 1.8, 1.3, -1., 0., 1.5]
         for w in rod_finish_slide(.014):
-            if w['frame'] != 'tcp' or not w['contact']:
+            if w['frame'] != 'rod_surface' or not w['contact']:
                 continue
             r = solve_ik(model, w['pos'], w['rot'], q, side='right', attempts=4)
             self.assertTrue(r['converged']); q = r['joints']

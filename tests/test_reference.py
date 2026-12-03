@@ -48,7 +48,7 @@ class FakeRuntime:
     def tcp_poses(self): return [[*self.tcp('left'), 1, 0, 0, 0], [*self.tcp(), 1, 0, 0, 0]]
 
     def body_states(self):
-        states = {self.held: {'pos': (self.tcp() + self.offset).tolist()}} if self.held else {}
+        states = {self.held: {'pos': (self.tcp() + self.offset).tolist(), 'quat': [1, 0, 0, 0]}} if self.held else {}
         if self.angle is not None:
             states['ratchet'] = {'joint_angle': self.angle}
         return states
@@ -541,3 +541,15 @@ class SeesawFollowThroughRecovery(unittest.TestCase):
         for t in np.linspace(0., .03, 10):
             p = arm_points(ROBOT, np.array(s['q']) + t * np.array(s['qdot']), s['side'], finger=-.0475 * s['grip'], step=.002)
             self.assertEqual(sum(blocked(v) for name, v in p.items() if name != 'arm'), 0., t)
+
+class RodSurfaceTracking(unittest.TestCase):
+    def test_slide_follows_the_supported_rods_measured_top_surface(self):
+        from bench.reference import wp, FINGERTIP
+        from bench.scenes import ROD_DIAMETER
+        runtime = FakeRuntime(export_model(ROBOT), 'IF30', sag=0, held='rod')
+        runtime.body_states = lambda: {'rod': {'pos': [.55, -.3, .775], 'quat': [1, 0, 0, 0]}}
+        c = ReferenceController(runtime)
+        c.plan = [wp([.575, -.3, .79], 0, 'rod_surface', contact=True)]
+        c.act(runtime.joints)
+        target = c.pending['right'][0]
+        self.assertAlmostEqual(target[2], .775 + ROD_DIAMETER / 2 + FINGERTIP - .0015)
