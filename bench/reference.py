@@ -932,9 +932,9 @@ def lights_presses(cells):
 # pose along the straight joint-space line through the strike pose, one target per control step, each leading
 # the line by SWING_LEAD so the drives stay saturated at the 1 rad/s cap. It follows through a little past the
 # plunger's stroke, holds, then backs off along the same line. The other arm stays at its ready pose.
-SWING_RUN, SWING_FOLLOW, SWING_LEAD = .15, .04, .10  # s before the strike, after it (the hand meets the sleeve's
+SWING_RUN, SWING_FOLLOW, SWING_LEAD = .25, .04, .20  # s before the strike, after it (the hand meets the sleeve's
 # rim at .016), and the targets' lead
-SEESAW_REFERENCE_STRIKE = {'side': 'right', 'grip': 0.6, 'q': [0.8698702675531274, 2.0056147760597764, 1.8717463763167763, -1.3772221360731207, -0.33039944381782876, -1.7247405664004132], 'qdot': [0.6951760948424, 1.0, -1.0, 1.0, 1.0, -1.0]}
+SEESAW_REFERENCE_STRIKE = {'side': 'right', 'grip': 0.6, 'q': [0.9565461035912489, 1.928656283383385, 1.7910280831319252, -1.3119552215617154, -0.08537002816359532, -1.4285390047973627], 'qdot': [-0.0, 1.0, -1.0, 1.0, 1.0, -1.0]}
 SWING_HOLD_STEPS = 20
 
 
