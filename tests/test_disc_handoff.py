@@ -26,6 +26,12 @@ class DiscHandoffTests(unittest.TestCase):
         normal = np.array([0, -math.sin(math.radians(35)), math.cos(math.radians(35))])
         self.assertGreater(abs(float(grasp['rot'][:,0] @ normal)), .999)
 
+    def test_lower_finger_may_enter_the_pocket_opening_below_its_rim(self):
+        grasp = receiver_grasp(ROBOT, self.state(20))
+        self.assertIsNotNone(grasp)
+        self.assertGreater(grasp['lowest_finger_z'], TABLE + .0001)
+        self.assertGreater(grasp['lowest_over_rim_z'], TABLE + POCKET_DEPTH + .0001)
+
     def test_tipping_is_a_one_hand_downward_press_and_outward_drag(self):
         plan = tipping_plan(ROBOT, force=1.)
         presses = [w for w in plan if w.get('push')]

@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation
 from bench.kinematics import export_model, forward, quaternion_matrix, top_down
 from bench.span import arm_points
 from bench.reference import wp
-from bench.scenes import DISC_R, DISC_T, DISC_BEVEL, DISC_SEAT, TABLE, POCKET_DEPTH
+from bench.scenes import DISC_R, DISC_T, DISC_BEVEL, DISC_SEAT, TABLE, POCKET_DEPTH, POCKET_GAP, POCKET_OUTER
 
 
 @functools.lru_cache(maxsize=8)
@@ -52,9 +52,12 @@ def receiver_grasp(robot_usd, state, grip=.24):
     pos = underside - rot @ pad - .0005 * normal
     world = np.vstack(list(clouds.values())) @ rot.T + pos
     lowest = float(world[:, 2].min())
-    if lowest <= TABLE + POCKET_DEPTH + .0001:
+    radius = np.linalg.norm(world[:, :2] - DISC_SEAT, axis=1)
+    over_rim = (radius > DISC_R + POCKET_GAP) & (radius < POCKET_OUTER)
+    rim_lowest = float(world[over_rim, 2].min()) if over_rim.any() else float('inf')
+    if lowest <= TABLE + .0001 or rim_lowest <= TABLE + POCKET_DEPTH + .0001:
         return None
-    return dict(pos=pos, rot=rot, grip=grip, lowest_finger_z=lowest,
+    return dict(pos=pos, rot=rot, grip=grip, lowest_finger_z=lowest, lowest_over_rim_z=rim_lowest,
                 raised_edge_z=float((np.asarray(state['pos']) + r @ [0, DISC_R, 0])[2]))
 
 
