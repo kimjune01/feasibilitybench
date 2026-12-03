@@ -9,7 +9,9 @@ from bench.scenes import DISC_R, DISC_T, DISC_BEVEL, DISC_SEAT, DISC_MAT_CENTER,
 from bench.reference import both, wp
 
 
-def grasp_poses(robot_usd, tilt=35, roll=0):
+def grasp_poses(robot_usd, tilt=35, roll=0, lower_by=0):
+    if not 0 <= lower_by < POCKET_DEPTH:
+        raise ValueError('Lowering must leave the commanded fingertip above the table')
     q = [.5, 1., 1., -.6, 0., 0.]
     t = forward(export_model(robot_usd), q)
     clouds = arm_points(robot_usd, q, 'right', step=.0005)
@@ -28,14 +30,14 @@ def grasp_poses(robot_usd, tilt=35, roll=0):
         if not mask.any():
             raise ValueError('Fingertips do not reach the exposed bevel at this tilt')
         inset = np.max(-sign * v[mask, 1] + np.sqrt(radius[mask] ** 2 - v[mask, 0] ** 2))
-        poses[side] = (np.array([DISC_SEAT[0] + xshift, DISC_SEAT[1] + sign * inset, z]), rot)
+        poses[side] = (np.array([DISC_SEAT[0] + xshift, DISC_SEAT[1] + sign * inset, z - lower_by]), rot)
     return poses
 
 
-def two_gripper_plan(robot_usd, tilt=35, force=2., roll=0):
+def two_gripper_plan(robot_usd, tilt=35, force=2., roll=0, lower_by=0):
     if not 0 < force <= 5.:
         raise ValueError('Candidate squeeze must be gentle (0 < force <= 5 N per arm)')
-    poses = grasp_poses(robot_usd, tilt, roll)
+    poses = grasp_poses(robot_usd, tilt, roll, lower_by)
     def step(out=0., up=0., dx=0., press=False, steps=6, contact=True):
         arms = {}
         for side, sign in [('right', -1), ('left', 1)]:

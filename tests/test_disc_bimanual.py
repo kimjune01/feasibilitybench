@@ -9,6 +9,14 @@ ROBOT = Path(__file__).resolve().parents[1] / 'vendor/yamlab-assets/yam.usd'
 
 
 class TwoGripperTests(unittest.TestCase):
+    def test_lower_approach_keeps_the_same_opposing_geometry(self):
+        original = grasp_poses(ROBOT, 25)
+        lower = grasp_poses(ROBOT, 25, lower_by=.00075)
+        for side in original:
+            np.testing.assert_allclose(original[side][0] - lower[side][0], [0, 0, .00075])
+        with self.assertRaises(ValueError):
+            grasp_poses(ROBOT, 25, lower_by=.002)
+
     def test_corner_approach_offsets_the_wrists_from_the_contact(self):
         poses = grasp_poses(ROBOT, 35, roll=15)
         self.assertGreater(poses['right'][0][0] - .48, .003)
