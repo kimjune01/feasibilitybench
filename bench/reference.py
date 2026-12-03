@@ -743,8 +743,7 @@ def disc_pinch(grip=0):
               for g in np.linspace(DISC_OPEN, grip, math.ceil((DISC_OPEN - grip) / .025) + 1)[1:]]]
 
 
-DISC_GRASPS = [(180, 0, 0.), (135, 0, 0.),
-               (90, 5, 0.), (90, -5, 0.), (90, 0, .012), (90, 0, -.012)]
+DISC_GRASPS = [(90, -20, .025), (90, 20, -.025)]
 
 
 def disc_go(attempt=0):
@@ -753,8 +752,12 @@ def disc_go(attempt=0):
     yaw, tilt, along = DISC_GRASPS[attempt]
     grip = DISC_GRIP if attempt == 0 else 0.
     pinch = disc_pinch(grip)
-    for w in pinch:
+    pinch[0]['pos'][2] = .85
+    height = .032 * math.sin(abs(math.radians(tilt))) + FINGERTIP * (math.cos(math.radians(tilt)) - 1)
+    for i, w in enumerate(pinch):
         w['pos'][0] += along
+        if i:
+            w['pos'][2] += height
     plan = [*pinch,
             *[wp([x, y, float(z)], grip, 'body', steps=6, tol=.0005)
               for z in np.linspace(TABLE, DISC_LIFT, math.ceil((DISC_LIFT - TABLE) / .00025) + 1)[1:]],

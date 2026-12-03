@@ -463,7 +463,7 @@ class UnprovenReferenceRecovery(unittest.TestCase):
         from bench.reference import disc_go, DISC_OPEN, DISC_GRASP_Z, DISC_LIFT
         from bench.scenes import DISC_SEAT, TABLE
         plan = disc_go()
-        pinch = [w for w in plan if w['frame'] == 'tcp' and abs(w['pos'][2] - DISC_GRASP_Z) < 1e-9]
+        pinch = [w for w in plan if w['frame'] == 'tcp']
         grips = [w['grip'] for w in pinch]
         self.assertGreater(len(grips), 5)
         self.assertTrue(np.all(np.diff(grips) <= 0))

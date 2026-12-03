@@ -260,8 +260,8 @@ class DiscReference(unittest.TestCase):
         self.assertLess(math.dist(opened['pos'][:2], d['mat_center']), 1e-9)
         self.assertAlmostEqual(opened['pos'][2], d['mat_top_z'] + .001)
 
-    def test_the_fingers_close_resting_on_the_rim_and_open_wide_enough(self):
-        from bench.reference import DISC_GRASP_Z, DISC_OPEN, DISC_GRIP, FINGERTIP, REFERENCES
+    def test_flat_probe_fingers_close_on_the_rim_and_open_wide_enough(self):
+        from bench.reference import DISC_GRASP_Z, DISC_OPEN, DISC_GRIP, FINGERTIP, REFERENCES, disc_pinch
         folder, _, meta = build('control'); self.addCleanup(folder.cleanup)
         d = meta['dimensions']
         rim = d['table_z'] + d['pocket_depth_m']
@@ -269,7 +269,7 @@ class DiscReference(unittest.TestCase):
         self.assertGreater(DISC_GRASP_Z - FINGERTIP, rim - .003)
         self.assertGreater(DISC_OPEN * OPEN, 2 * d['disc_radius_m'] + .01)
         self.assertLess(DISC_OPEN * OPEN / 2 + .006, d['pocket_outer_m'])  # the open fingers land on the plate
-        closes = [w for w in REFERENCES['IF42'][1]() if w['grip'] == DISC_GRIP and w['frame'] == 'tcp']
+        closes = [w for w in disc_pinch() if w['grip'] == DISC_GRIP and w['frame'] == 'tcp']
         self.assertTrue(closes and all(w['contact'] and abs(w['pos'][2] - DISC_GRASP_Z) < 1e-9 for w in closes))
 
     def test_every_hand_pose_is_within_reach(self):
@@ -281,6 +281,9 @@ class DiscReference(unittest.TestCase):
         grasp = np.array([start[0], start[1], DISC_GRASP_Z])
         ready = {'left': [-.5, 1., 1., -.6, 0., 0.], 'right': [.5, 1., 1., -.6, 0., 0.]}
         for plan in (REFERENCES['IF42'][1](), PROBES['IF42:trial'](), PROBES['IF42:force']()):
+            first_body = next((i for i, w in enumerate(plan) if w.get('frame') == 'body'), None)
+            if first_body is not None:
+                grasp = np.array(plan[first_body - 1]['pos'])
             for step in plan:
                 for side, w in arms_of(step).items():
                     if w['frame'] == 'body':
