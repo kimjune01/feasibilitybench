@@ -211,7 +211,7 @@ class RodReference(unittest.TestCase):
         release = next(i for i, w in enumerate(plan) if w['grip'] == 1 and i > 2)
         last = plan[release - 1]
         self.assertAlmostEqual(last['pos'][2], TUBE_Z)
-        slide = [w for w in plan[release + 1:] if w['frame'] == 'rod_surface' and w['contact']]
+        slide = [w for w in plan[release + 1:] if w['frame'] == 'body']
         inserted = TUBE_MOUTH_X + GO_ROD - ROD_HOLD - last['pos'][0]
         self.assertAlmostEqual(slide[0]['pos'][0] - slide[-1]['pos'][0], TUBE_DEPTH - .001 - inserted)
         self.assertGreater(plan[-1]['pos'][2], .85)
@@ -258,19 +258,30 @@ class RodScoring(unittest.TestCase):
 if __name__ == '__main__':
     unittest.main()
 
-class RodSlideRecovery(unittest.TestCase):
+class RodRegraspClearance(unittest.TestCase):
     def test_finishing_hand_clears_the_wall_including_its_camera(self):
-        from bench.reference import rod_finish_slide
+        from bench.reference import rod_finish_insert
         from bench.kinematics import export_model, solve_ik
         from bench.span import arm_points
         model = export_model(ROBOT)
         folder, _, meta = build('control'); self.addCleanup(folder.cleanup)
         q = [.02, 1.8, 1.3, -1., 0., 1.5]
-        for w in rod_finish_slide(.014):
-            if w['frame'] != 'rod_surface' or not w['contact']:
-                continue
+        for x in np.linspace(.515, .527, 16):
+            from bench.kinematics import top_down
+            w = {'pos': [x, -.3, .775], 'rot': top_down(np.pi / 2)}
             r = solve_ik(model, w['pos'], w['rot'], q, side='right', attempts=4)
             self.assertTrue(r['converged']); q = r['joints']
             for name, points in arm_points(ROBOT, q, 'right', step=.003).items():
                 if name != 'arm':
                     self.assertFalse(solid(points, meta['dimensions']).any(), name)
+
+class RodRegraspRecovery(unittest.TestCase):
+    def test_final_insertion_uses_short_carries_with_regrasps(self):
+        from bench.reference import rod_finish_insert
+        from bench.scenes import TUBE_DEPTH
+        plan = rod_finish_insert(.014)
+        releases = [w for w in plan if w['frame'] == 'up' and w['grip'] == 1]
+        self.assertGreaterEqual(len(releases), 4)
+        bodies = [w for w in plan if w['frame'] == 'body']
+        self.assertAlmostEqual(bodies[0]['pos'][0] - bodies[-1]['pos'][0], TUBE_DEPTH - .001 - .014)
+        self.assertLessEqual(np.abs(np.diff([w['pos'][0] for w in bodies])).max(), .001 + 1e-9)

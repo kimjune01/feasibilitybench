@@ -54,7 +54,7 @@ class FakeRuntime:
         return states
 
 
-def run(runtime, limit=400):
+def run(runtime, limit=1000):
     controller, accepted = ReferenceController(runtime), []
     for _ in range(limit):
         command = controller.act(list(runtime.joints))
@@ -542,17 +542,17 @@ class SeesawFollowThroughRecovery(unittest.TestCase):
             p = arm_points(ROBOT, np.array(s['q']) + t * np.array(s['qdot']), s['side'], finger=-.0475 * s['grip'], step=.002)
             self.assertEqual(sum(blocked(v) for name, v in p.items() if name != 'arm'), 0., t)
 
-class RodSurfaceTracking(unittest.TestCase):
-    def test_slide_follows_the_supported_rods_measured_top_surface(self):
+class RodAxisTracking(unittest.TestCase):
+    def test_regrasp_follows_the_supported_rods_measured_axis(self):
         from bench.reference import wp, FINGERTIP
         from bench.scenes import ROD_DIAMETER
         runtime = FakeRuntime(export_model(ROBOT), 'IF30', sag=0, held='rod')
         runtime.body_states = lambda: {'rod': {'pos': [.55, -.3, .775], 'quat': [1, 0, 0, 0]}}
         c = ReferenceController(runtime)
-        c.plan = [wp([.575, -.3, .79], 0, 'rod_surface', contact=True)]
+        c.plan = [wp([.575, -.3, .79], 0, 'rod_axis', contact=True)]
         c.act(runtime.joints)
         target = c.pending['right'][0]
-        self.assertAlmostEqual(target[2], .775 + ROD_DIAMETER / 2 + FINGERTIP - .0015)
+        self.assertAlmostEqual(target[2], .775)
 
 class DiscCandidateReachability(unittest.TestCase):
     def test_each_grasp_candidate_has_reachable_approach_and_pinch_poses(self):

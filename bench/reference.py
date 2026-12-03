@@ -342,23 +342,26 @@ def rod_put_back(length, path):
                    wp([x, sy, ROD_HOVER_Z], 1)]
 
 
-def rod_finish_slide(inserted):
-    """Let the bore support the level rod, then slide it with the closed fingertips.
+def rod_finish_insert(inserted):
+    """Regrasp in the clear corridor between the tube mouth and the camera/wall collision.
 
-    Turning the wrist 90 degrees keeps its camera beside the wall. The original
-    grasp cannot finish: its camera crosses the wall as the hand moves left.
+    The bore supports the released rod. Regrasp at x=.527, carry at most 12 mm,
+    and repeat; no held hand has to cross the wall or enter the tube.
     """
-    yaw = top_down(0.)
-    start = .575
-    end = start - (TUBE_DEPTH - .001 - inserted)
-    z = TUBE_Z - (TUBE_BORE - ROD_DIAMETER) / 2 + ROD_DIAMETER / 2 + .0028 - .0015
-    return [wp([0, 0, TUBE_Z], 1, 'up', contact=True),
-            wp([0, 0, .90], 1, 'up', contact=True),
-            wp([start, TUBE_Y, .90], 0, rot=yaw),
-            wp([start, TUBE_Y, z], 0, 'rod_surface', contact=True, rot=yaw),
-            *[wp([float(x), TUBE_Y, z], 0, 'rod_surface', contact=True, rot=yaw, steps=6)
-              for x in np.linspace(start, end, math.ceil((start - end) / .001) + 1)[1:]],
-            wp([0, 0, .90], 1, 'up', contact=True)]
+    center = TUBE_MOUTH_X + GO_ROD / 2 - inserted
+    end = TUBE_MOUTH_X + GO_ROD / 2 - (TUBE_DEPTH - .001)
+    plan = [wp([0, 0, TUBE_Z], 1, 'up', contact=True), wp([0, 0, .90], 1, 'up', contact=True)]
+    while center > end + 1e-9:
+        next_center = max(end, center - .012)
+        plan += [wp([.527, TUBE_Y, .90], 1, rot=pitched(0)),
+                 wp([.527, TUBE_Y, TUBE_Z], 1, 'rod_axis', rot=pitched(0), tol=ROD_ALIGN),
+                 wp([.527, TUBE_Y, TUBE_Z], 0, 'rod_axis', contact=True, rot=pitched(0)),
+                 wp([center, TUBE_Y, TUBE_Z], 0, 'body', rot=pitched(0), tol=ROD_ALIGN)]
+        plan += [wp([float(x), TUBE_Y, TUBE_Z], 0, 'body', steps=6, rot=pitched(0), tol=ROD_ALIGN)
+                 for x in np.linspace(center, next_center, math.ceil((center - next_center) / .001) + 1)[1:]]
+        plan += [wp([0, 0, TUBE_Z], 1, 'up', contact=True), wp([0, 0, .90], 1, 'up', contact=True)]
+        center = next_center
+    return plan
 
 
 def rod_insert(length, force=None):
@@ -377,7 +380,7 @@ def rod_insert(length, force=None):
     plan = rod_pick(length) + [rod_wp(length, pose, steps=6) for pose in path]
     if jam is None:
         _, l_in, _ = path[-1]
-        return plan + rod_finish_slide(l_in)
+        return plan + rod_finish_insert(l_in)
     plan += [rod_wp(length, jam, contact=True), rod_wp(length, jam, contact=True)]
     if force:
         into = (-rod_axis(jam[0])).tolist()
@@ -1231,14 +1234,14 @@ class ReferenceController:
             target = tcp.copy() if w['frame'] == 'joints' else np.array(w['pos'], dtype=float)
             if w['frame'] == 'body':
                 target = target - (np.array(self.runtime.body_states()[self.body]['pos']) - tcp)
-            elif w['frame'] == 'rod_surface':
+            elif w['frame'] == 'rod_axis':
                 body = self.runtime.body_states()['rod']
                 center = np.array(body['pos']); qw, qx, qy, qz = body['quat']
                 axis = np.array([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz),
                                  2 * (qx * qz - qw * qy)])
                 if abs(axis[0]) < .9:
                     raise RuntimeError('Reference rod slide requires the rod to remain aligned with the tube')
-                target[2] = center[2] + (target[0] - center[0]) * axis[2] / axis[0] + ROD_DIAMETER / 2 + FINGERTIP - .0015
+                target[2] = center[2] + (target[0] - center[0]) * axis[2] / axis[0]
             elif w['frame'] == 'up':
                 target = np.array([tcp[0], tcp[1], target[2]])
             elif w['frame'] == 'back':  # away from the part along this arm's last push
