@@ -47,6 +47,10 @@ class DiscHandoffTests(unittest.TestCase):
         self.assertGreater(plan[0]['arms']['left']['grip'], 0)
         self.assertEqual(plan[1]['arms']['left']['grip'], 0)
 
+    def test_receiver_opens_for_an_edge_grasp_without_spanning_the_whole_disc(self):
+        grasp = receiver_grasp(ROBOT, self.state(35))
+        self.assertLess(2 * .0475 * grasp['grip'], DISC_R)
+
     def test_tipping_is_a_one_hand_downward_press_and_outward_drag(self):
         plan = tipping_plan(ROBOT, force=1.)
         presses = [w for w in plan if w.get('push')]

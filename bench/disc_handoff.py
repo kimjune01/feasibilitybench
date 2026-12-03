@@ -35,7 +35,7 @@ def tipping_plan(robot_usd, force=1., edge_inset=.0003, drag=.006):
             *[at(out=float(d), press=True) for d in np.linspace(.0001, drag, math.ceil(drag/.0001))]]
 
 
-def receiver_grasp(robot_usd, state, grip=.24):
+def receiver_grasp(robot_usd, state, grip=.12):
     """An open left gripper aligned with the tilted disc, or None when its fingers lack clearance."""
     r = quaternion_matrix(state['quat'])
     normal, north = r[:, 2], r[:, 1]
