@@ -929,9 +929,9 @@ def lights_presses(cells):
 # pose along the straight joint-space line through the strike pose, one target per control step, each leading
 # the line by SWING_LEAD so the drives stay saturated at the 1 rad/s cap. It follows through a little past the
 # plunger's stroke, holds, then backs off along the same line. The other arm stays at its ready pose.
-SWING_RUN, SWING_FOLLOW, SWING_LEAD = .25, .015, .10  # s before the strike, after it (the hand meets the sleeve's
+SWING_RUN, SWING_FOLLOW, SWING_LEAD = .25, .04, .10  # s before the strike, after it (the hand meets the sleeve's
 # rim at .016), and the targets' lead
-SEESAW_REFERENCE_STRIKE = {'side': 'right', 'q': [1.089312429230873, 1.209160346243001, 0.6852328099747431, -0.14733977309943028, 0.21763435119722935, -1.7719338271211023], 'qdot': [-0.0, 1.0, -1.0, -1.0, -1.0, -1.0]}
+SEESAW_REFERENCE_STRIKE = {'side': 'right', 'grip': 0.6, 'q': [0.9565461035912489, 1.928656283383385, 1.7910280831319252, -1.3119552215617154, -0.08537002816359532, -1.4285390047973627], 'qdot': [-0.0, 1.0, -1.0, 1.0, 1.0, -1.0]}
 SWING_HOLD_STEPS = 20
 
 
@@ -950,13 +950,13 @@ def seesaw_strike(strikes=1):
     STRIKE = SEESAW_REFERENCE_STRIKE
     side = STRIKE['side']
     start, targets, end = swing_path()
-    plan = [{'arms': {side: jw(start, steps=MOVE_STEPS)}}, {'arms': {side: jw(start, steps=SWING_HOLD_STEPS)}}]
+    plan = [{'arms': {side: jw(start, grip=STRIKE['grip'], steps=MOVE_STEPS)}}, {'arms': {side: jw(start, grip=STRIKE['grip'], steps=SWING_HOLD_STEPS)}}]
     for k in range(strikes):
         if k:  # straight back to the run-up pose along the line, then strike again at once
-            plan.append({'arms': {side: jw(start, steps=12)}})
-        plan += [{'arms': {side: jw(x, steps=1)}} for x in targets]
-        plan.append({'arms': {side: jw(end, steps=SWING_HOLD_STEPS)}})
-    plan.append({'arms': {side: jw(start, steps=MOVE_STEPS)}})
+            plan.append({'arms': {side: jw(start, grip=STRIKE['grip'], steps=12)}})
+        plan += [{'arms': {side: jw(x, grip=STRIKE['grip'], steps=1)}} for x in targets]
+        plan.append({'arms': {side: jw(end, grip=STRIKE['grip'], steps=SWING_HOLD_STEPS)}})
+    plan.append({'arms': {side: jw(start, grip=STRIKE['grip'], steps=MOVE_STEPS)}})
     return plan
 
 

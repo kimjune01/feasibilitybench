@@ -488,7 +488,7 @@ class SeesawImpactRecovery(unittest.TestCase):
         from bench.seesaw import blocked
         s = SEESAW_REFERENCE_STRIKE
         for t in np.linspace(-SWING_RUN, 0., 16):
-            points = arm_points(ROBOT, np.array(s['q']) + t * np.array(s['qdot']), s['side'], step=.002)
+            points = arm_points(ROBOT, np.array(s['q']) + t * np.array(s['qdot']), s['side'], finger=-.0475 * s.get('grip', 0), step=.002)
             self.assertEqual(sum(blocked(p) for name, p in points.items() if name != 'arm'), 0., t)
 
     def test_strike_keeps_drive_lead_through_impact(self):
@@ -529,3 +529,15 @@ class DiscGraspRecovery(unittest.TestCase):
         self.assertEqual(controller.disc_attempt, 1)
         self.assertEqual(command['targets'][13], 1)
         self.assertEqual(controller.index, 1)
+
+class SeesawFollowThroughRecovery(unittest.TestCase):
+    def test_reference_holds_its_open_grip_and_clears_early_follow_through(self):
+        from bench.reference import SEESAW_REFERENCE_STRIKE, seesaw_strike, arms_of
+        from bench.span import arm_points
+        from bench.seesaw import blocked
+        s = SEESAW_REFERENCE_STRIKE
+        self.assertGreater(s['grip'], 0)
+        self.assertTrue(all(w['grip'] == s['grip'] for step in seesaw_strike() for w in arms_of(step).values()))
+        for t in np.linspace(0., .03, 10):
+            p = arm_points(ROBOT, np.array(s['q']) + t * np.array(s['qdot']), s['side'], finger=-.0475 * s['grip'], step=.002)
+            self.assertEqual(sum(blocked(v) for name, v in p.items() if name != 'arm'), 0., t)
