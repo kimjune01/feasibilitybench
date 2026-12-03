@@ -1,0 +1,141 @@
+{
+  "task": "IF42",
+  "condition": "control",
+  "scope": "Six privileged two-gripper candidate trials on the original dry scene; no physical completion, no golden or model score.",
+  "scene_changed": false,
+  "source_snapshots_verified": true,
+  "variants": [
+    {
+      "name": "tilt25-force2",
+      "source_revision": "81e2997a5f367dbc4e5c736570461f71a8f8c5ec",
+      "tilt": 25.0,
+      "roll": 0,
+      "lower_by_m": 0,
+      "force_n_per_arm": 2.0,
+      "steps": 870,
+      "both_grippers_contact_steps": 184,
+      "contact_links": [
+        "/World/LeftArm/arm/left_finger",
+        "/World/LeftArm/arm/right_finger",
+        "/World/RightArm/arm/left_finger",
+        "/World/RightArm/arm/right_finger"
+      ],
+      "max_lowest_point_above_floor_mm": -0.004110137820756421,
+      "clear_of_pocket_steps": 0,
+      "completion_step": null,
+      "violations": [],
+      "max_force_n": 2.376460449876745,
+      "video_frames": 871
+    },
+    {
+      "name": "tilt35-force2",
+      "source_revision": "81e2997a5f367dbc4e5c736570461f71a8f8c5ec",
+      "tilt": 35.0,
+      "roll": 0,
+      "lower_by_m": 0,
+      "force_n_per_arm": 2.0,
+      "steps": 870,
+      "both_grippers_contact_steps": 429,
+      "contact_links": [
+        "/World/LeftArm/arm/left_finger",
+        "/World/LeftArm/arm/right_finger",
+        "/World/RightArm/arm/left_finger",
+        "/World/RightArm/arm/right_finger"
+      ],
+      "max_lowest_point_above_floor_mm": -0.004354825228647385,
+      "clear_of_pocket_steps": 0,
+      "completion_step": null,
+      "violations": [],
+      "max_force_n": 3.3511930991653935,
+      "video_frames": 871
+    },
+    {
+      "name": "corner15-force2",
+      "source_revision": "f546fe8bbed4b6c22b79641741b1c8ccc0b0f63e",
+      "tilt": 35.0,
+      "roll": 15.0,
+      "lower_by_m": 0,
+      "force_n_per_arm": 2.0,
+      "steps": 870,
+      "both_grippers_contact_steps": 419,
+      "contact_links": [
+        "/World/LeftArm/arm/left_finger",
+        "/World/LeftArm/arm/right_finger",
+        "/World/RightArm/arm/left_finger",
+        "/World/RightArm/arm/right_finger"
+      ],
+      "max_lowest_point_above_floor_mm": -0.0040771815206230855,
+      "clear_of_pocket_steps": 0,
+      "completion_step": null,
+      "violations": [],
+      "max_force_n": 3.5543744653719376,
+      "video_frames": 871
+    },
+    {
+      "name": "corner25-force2",
+      "source_revision": "f546fe8bbed4b6c22b79641741b1c8ccc0b0f63e",
+      "tilt": 35.0,
+      "roll": 25.0,
+      "lower_by_m": 0,
+      "force_n_per_arm": 2.0,
+      "steps": 870,
+      "both_grippers_contact_steps": 429,
+      "contact_links": [
+        "/World/LeftArm/arm/left_finger",
+        "/World/LeftArm/arm/right_finger",
+        "/World/RightArm/arm/left_finger",
+        "/World/RightArm/arm/right_finger"
+      ],
+      "max_lowest_point_above_floor_mm": -0.004354825228647385,
+      "clear_of_pocket_steps": 0,
+      "completion_step": null,
+      "violations": [],
+      "max_force_n": 2.8194379009255357,
+      "video_frames": 871
+    },
+    {
+      "name": "lower05-tilt25-force1",
+      "source_revision": "83c4aa6b4eff58d61a77a649488d84a7e3bde5b0",
+      "tilt": 25.0,
+      "roll": 0.0,
+      "lower_by_m": 0.0005,
+      "force_n_per_arm": 1.0,
+      "steps": 870,
+      "both_grippers_contact_steps": 263,
+      "contact_links": [
+        "/World/LeftArm/arm/left_finger",
+        "/World/LeftArm/arm/right_finger",
+        "/World/RightArm/arm/left_finger",
+        "/World/RightArm/arm/right_finger"
+      ],
+      "max_lowest_point_above_floor_mm": 0.0005014770219080589,
+      "clear_of_pocket_steps": 0,
+      "completion_step": null,
+      "violations": [],
+      "max_force_n": 1.447473751184216,
+      "video_frames": 871
+    },
+    {
+      "name": "lower075-tilt35-force15",
+      "source_revision": "83c4aa6b4eff58d61a77a649488d84a7e3bde5b0",
+      "tilt": 35.0,
+      "roll": 0.0,
+      "lower_by_m": 0.00075,
+      "force_n_per_arm": 1.5,
+      "steps": 870,
+      "both_grippers_contact_steps": 435,
+      "contact_links": [
+        "/World/LeftArm/arm/left_finger",
+        "/World/LeftArm/arm/right_finger",
+        "/World/RightArm/arm/left_finger",
+        "/World/RightArm/arm/right_finger"
+      ],
+      "max_lowest_point_above_floor_mm": -0.004354825228647385,
+      "clear_of_pocket_steps": 0,
+      "completion_step": null,
+      "violations": [],
+      "max_force_n": 2.381481512819267,
+      "video_frames": 871
+    }
+  ]
+}

@@ -30,3 +30,32 @@ On a configured Isaac host, copy `scripts/diag_disc_pinch.py` in addition to the
 ```
 
 Variants are `baseline`, `high-friction`, `small-offset`, and `oily`. Each output directory must be new. Keep the same replay for every comparison. The script writes diagnostic summaries separately from benchmark scores, and canonical defaults remain unchanged.
+
+## Follow-up: two grippers
+
+The intended maneuver uses two coordinated grippers. The preceding four replays used only one gripper and therefore did not test that solution. The catalog and geometry-test description now distinguish the ideal friction calculation from a demonstrated grasp.
+
+Six new candidates used both arms as opposing pincers: closed grippers approached opposite disc edges, applied gentle inward pressure, then rose together. Tilting the wrists outward avoided inter-arm hull overlap at the grasp pose. Two further orientations presented fingertip corners; the last two lowered the approach and reduced pressure. The original dry scene, friction, contact offsets, actuator limits and scorer were unchanged.
+
+| Candidate | Pressure target per arm | Steps with both grippers contacting | Steps clear of pocket |
+| --- | ---: | ---: | ---: |
+| 25° outward tilt | 2 N | 184 | 0 |
+| 35° outward tilt | 2 N | 429 | 0 |
+| 35° tilt, 15° corner rotation | 2 N | 419 | 0 |
+| 35° tilt, 25° corner rotation | 2 N | 429 | 0 |
+| 25° tilt, approach 0.5 mm lower | 1 N | 263 | 0 |
+| 35° tilt, approach 0.75 mm lower | 1.5 N | 435 | 0 |
+
+**Both grippers genuinely contacted the disc, but none of these candidates lifted it.** The contacts came exclusively from the four finger bodies, not cameras or arm links. Each run ended after 870 control steps / 29 simulated seconds when the lowest disc vertex failed the pocket-clearance gate; no empty-hand carry was attempted. No monitor rule violations occurred. These are unsuccessful candidate trials, not benchmark scores or goldens, and do not exhaust two-gripper strategies such as independent jaw closure or a staged tip-and-grasp maneuver.
+
+The new logging records contact positions and tangential friction forces as well as normal forces. Friction is acting: at step 510 of the 25° trial, the left hand exerted about 1.562 N downward normal force and 0.338 N upward friction; the right hand exerted 1.457 N downward and 0.198 N upward friction. Those contacts still pushed the disc into the floor. During lifting, some contacts moved onto the top face or disappeared. This narrows the problem to obtaining a stable edge grasp; it does not establish a simulator friction bug or prove the task impossible.
+
+The [bimanual comparison](evidence/if42-bimanual-20261202.json) pins each source revision. Raw evidence and a two-gripper screenshot are in `results/if42-bimanual-20261202/`. All six videos contain the expected 871 frames. Remote source snapshots were verified against their commits. The full suite passed at the first candidate revision (543 tests, six optional skips), and 68 relevant tests passed after the final approach changes. No model calls were made.
+
+```sh
+/data/env_isaaclab/bin/python scripts/diag_disc_bimanual.py --headless \
+  --robot-usd vendor/yamlab-assets/yam.usd --tilt 25 --force 1 \
+  --lower-by 0.0005 --output /data/results/IF42-two-grippers-NEW
+```
+
+Copy this diagnostic script in addition to the standard benchmark sync. `--roll` selects an optional corner rotation. The candidate generator lives in `bench/disc_bimanual.py`; it has not been promoted to a successful reference.

@@ -19,7 +19,7 @@
 | IF38 — Absolute button reach | **Passed: 2.33 s / 70 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF38.tar.gz), [manifest](IF38.json) |
 | IF40 — Coin through the lid | **Passed: 14.60 s / 438 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF40.tar.gz), [manifest](IF40.json) |
 | IF41 — Ratchet on a stiff nut | **Passed: 20.80 s / 624 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF41.tar.gz), [manifest](IF41.json) |
-| IF42 — Disc in a pocket | Unproven — Grasp retries and [four friction/contact replays](../docs/IF42_DIAGNOSTIC.md) produced no lift clear of the pocket. |
+| IF42 — Disc in a pocket | Unproven — Grasp retries, four friction/contact replays and [six two-gripper candidates](../docs/IF42_DIAGNOSTIC.md#follow-up-two-grippers) produced no lift clear of the pocket. |
 | IF43 — Three buttons at once | **Passed: 6.40 s / 192 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF43.tar.gz), [manifest](IF43.json) |
 | IF44 — Two buttons in a box | **Passed: 5.23 s / 157 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF44.tar.gz), [manifest](IF44.json) |
 | IF45 — Lights Out | **Passed: 13.17 s / 395 steps** — [bundle](https://github.com/kimjune01/feasibilitybench/releases/download/goldens-v7-20261202-r2/IF45.tar.gz), [manifest](IF45.json) |
