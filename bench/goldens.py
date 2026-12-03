@@ -97,6 +97,9 @@ def package_golden(batch, task, output, *, source_root, revision=None, runtime_f
     if revision:
         revision = subprocess.run(['git', 'rev-parse', '--verify', revision + '^{commit}'], cwd=source_root,
                                   capture_output=True, text=True, check=True).stdout.strip()
+    payload['LICENSE'] = (subprocess.run(['git', 'show', revision + ':LICENSE'], cwd=source_root,
+                                          capture_output=True, check=True).stdout
+                          if revision else (source_root / 'LICENSE').read_bytes())
     for name, expected in hashes.items():
         path = Path(name)
         require(not path.is_absolute() and '..' not in path.parts, 'Invalid source path')

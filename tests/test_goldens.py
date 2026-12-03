@@ -39,6 +39,7 @@ class GoldenTests(unittest.TestCase):
         actions.write_text('\n'.join(json.dumps({'t': i, 'action': r['targets']}) for i, r in enumerate(self.rows)))
         self.source = self.root / 'source'
         (self.source / 'bench').mkdir(parents=True)
+        (self.source / 'LICENSE').write_text('GPL-3.0-only test fixture\n')
         (self.source / 'bench/reference.py').write_text('reference = True\n')
         hashes = {'bench/reference.py': hashlib.sha256((self.source / 'bench/reference.py').read_bytes()).hexdigest()}
         for name in ('source-hashes.json', 'remote-source-hashes.json'):
@@ -57,6 +58,7 @@ class GoldenTests(unittest.TestCase):
         import tarfile
         with tarfile.open(result['archive']) as archive:
             self.assertIn('source/bench/reference.py', archive.getnames())
+            self.assertIn('LICENSE', archive.getnames())
             self.assertIn('evidence/states.jsonl', archive.getnames())
             self.assertIn('evidence/rollout.mp4', archive.getnames())
         self.assertEqual(result['manifest']['archive_sha256'], hashlib.sha256(result['archive'].read_bytes()).hexdigest())
