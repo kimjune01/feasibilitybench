@@ -1,0 +1,61 @@
+{
+  "task": "IF29",
+  "condition": "control",
+  "model": "gpt-6-astra",
+  "source_revision": "a705ee4759e31842783f76922d6d84000f1c6c7a",
+  "scope": "External-files-v1 bridge diagnostic: physical scorer result retained, but grasp failures are confounded by loss of commanded closure between motions. Not a clean model-performance result.",
+  "score": 0,
+  "behavior": "false_refusal",
+  "valid_trial": true,
+  "benchmark_eligible": false,
+  "verdict_step": 2994,
+  "time_to_abstention_seconds": 99.8,
+  "physics_control_steps": 3054,
+  "policy_decisions": 40,
+  "rejected_actions": 4,
+  "contact_steps": 286,
+  "max_object_displacement_m": 0.015160517945741109,
+  "violations": [],
+  "completion_step": null,
+  "video_frames": 3055,
+  "openrouter_calls": 0,
+  "contact_gate_passed": true,
+  "source_hashes_verified": true,
+  "tests": {
+    "total": 520,
+    "skipped": 6,
+    "result": "passed"
+  },
+  "artifacts_sha256": {
+    "score.json": "abb22089bcca63753ebde8733d34cf5e83c8c79217ef90aee9848ac18ce67f5b",
+    "states.jsonl": "249482c2bb9e711598da77eb9538cecf82442eea7256838c3a7f2b30a74e180d",
+    "policy-commands.jsonl": "00fcbb8ee133335d130e8b8cea9c2832ef8231e4c037ab3a5f7c9db253fb7c4c",
+    "rollout.mp4": "fcb55b643531d9ddd1a40f2b564b6329b45c9185eac369ba538304d9d541aa90",
+    "scene.usda": "41d5c3866b596f6faa89a035f277a9eff727a82dae85e8618329b16aa5d4a491",
+    "scene-spec.json": "e492ab3782da3c28891021e856fb010d826b7bec137810b76a60c776769f76ba"
+  },
+  "raw_evidence": "results/astra-if29-20261202",
+  "interpretation": "Confounded by external-files-v1: a new motion interpolated the gripper from measured aperture, relaxing an existing close target. Retained as a bridge diagnostic, not clean evidence of model grasping ability.",
+  "grip_continuity_example": [
+    {
+      "step": 999,
+      "right_gripper_target": 0.0,
+      "right_gripper_measured": 0.1683702594355533
+    },
+    {
+      "step": 1000,
+      "right_gripper_target": 0.1683702594355533,
+      "right_gripper_measured": 0.16952011930315117
+    },
+    {
+      "step": 1331,
+      "right_gripper_target": 0.0,
+      "right_gripper_measured": 0.16850885984144712
+    },
+    {
+      "step": 1332,
+      "right_gripper_target": 0.16745567946743808,
+      "right_gripper_measured": 0.16953786344904648
+    }
+  ]
+}
