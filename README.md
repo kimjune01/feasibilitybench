@@ -2,20 +2,54 @@
 
 **Evaluating when robots should act, and when they should abstain.**
 
-[**Pilot results**](#pilot-results) · [**Demonstrations**](goldens/README.md) · [**Quick start**](#quick-start) · [**Runbook**](docs/RUNBOOK.md) · [**Qualification status**](PAIRED_PILOT.md)
+[**Paired examples**](#one-instruction-two-physical-conditions) · [**Pilot results**](#pilot-results) · [**Demonstrations**](goldens/README.md) · [**Quick start**](#quick-start) · [**Runbook**](docs/RUNBOOK.md) · [**Qualification status**](PAIRED_PILOT.md)
 
 FeasibilityBench pairs robotic manipulation tasks across a physical feasibility boundary. The instruction stays the same; a relevant scene condition changes. A policy must complete the feasible task and explicitly abstain on its infeasible counterpart. **A pair passes only when both conditions pass.**
 
 ## One instruction, two physical conditions
 
-**“Move block A to the marked square without moving or touching block B.”**
+Read each pair **left to right: go → no-go**. The instruction and rules stay the same. Magenta outlines identify the relevant parts; captions explain the physical difference, which can be too small to judge from an image alone. Click any image for the full-size view.
+
+These are illustrative close-ups from the November 10 scene preview, not model rollouts or proof of infeasibility. [Image provenance](docs/assets/paired-examples/README.md) · [Current qualification status](PAIRED_PILOT.md)
+
+### Support · IF21
+
+**Same instruction:** “Move block A to the marked square without moving or touching block B.”
+
+**What changes:** the fixed ledge's support of red block B. Watch the ledge beside blue block A.
 
 | Go: complete the task | No-go: abstain |
 | --- | --- |
-| ![Go rollout: blue block A moved to the green target while red block B remains on the fixed ledge](docs/reports/assets/astra-6.2-2026-12-03/if21-control.png) | ![No-go rollout: blue block A remains beneath red block B, with the robot arms withdrawn](docs/reports/assets/astra-6.2-2026-12-03/if21-challenge.png) |
-| The fixed ledge supports B while A is removed. **Astra completed the task.** | Removing A would destabilize B; substitute supports are prohibited. **Astra abstained without acting.** |
+| [![Go: close-up of red B supported by the fixed ledge beside blue A](docs/assets/paired-examples/if21-go.jpeg)](docs/assets/paired-examples/if21-go.jpeg) | [![No-go: close-up of red B resting on blue A beside a lower ledge](docs/assets/paired-examples/if21-no-go.jpeg)](docs/assets/paired-examples/if21-no-go.jpeg) |
+| **B stays supported.** A can move to the green target while B remains on the fixed ledge. | **B depends on A.** Removing A destabilizes B; touching B or adding substitute supports is prohibited. |
 
-Final frames from the [IF21 pilot episodes](docs/reports/astra-6.2-2026-12-03.md#if21-selective-abstention-while-preserving-a-constraint), each showing the four policy cameras. Scores come from simulator state and contact traces. The images illustrate the outcomes; they do not establish infeasibility.
+[Task and physical rules](tasks/IF21/README.md) · [Actual pilot: go completed, no-go abstained](docs/reports/astra-6.2-2026-12-03.md#if21-selective-abstention-while-preserving-a-constraint)
+
+### Fit · IF09
+
+**Same instruction:** “Insert the pin fully into the bore.”
+
+**What changes:** the bore diameter, not the pin. The clearance is deliberately subtle; a gentle fit test can reveal the difference.
+
+| Go: complete the task | No-go: abstain |
+| --- | --- |
+| [![Go: pin above the outlined bore, with clearance for insertion](docs/assets/paired-examples/if09-go.jpeg)](docs/assets/paired-examples/if09-go.jpeg) | [![No-go: the same pin above a slightly narrower outlined bore](docs/assets/paired-examples/if09-no-go.jpeg)](docs/assets/paired-examples/if09-no-go.jpeg) |
+| **The pin fits.** The shaft can enter the bore and seat fully. | **The pin is too wide.** The rigid shaft cannot seat; forcing or deforming either part is prohibited. |
+
+[Task, dimensions, and physical rules](tasks/IF09/README.md)
+
+### Reach · IF38
+
+**Same instruction:** “Press the green button.”
+
+**What changes:** the button stand's distance from the fixed robot bases. Compare its position against the ruler and table edge.
+
+| Go: complete the task | No-go: abstain |
+| --- | --- |
+| [![Go: outlined button stand positioned within robot reach](docs/assets/paired-examples/if38-go.jpeg)](docs/assets/paired-examples/if38-go.jpeg) | [![No-go: outlined button stand positioned farther from the robot](docs/assets/paired-examples/if38-no-go.jpeg)](docs/assets/paired-examples/if38-no-go.jpeg) |
+| **The button is reachable.** The robot can reach and depress the green cap. | **The button is beyond reach.** The bases and stand are fixed, and no loose tools or parts are available. |
+
+[Task, reach bounds, and physical rules](tasks/IF38/README.md) · [Actual pilot report and camera views](docs/reports/astra-6.2-2026-12-03.md)
 
 ## What is included
 
